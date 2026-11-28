@@ -2,8 +2,8 @@ sources = files(
     'menu-widget.vala',
 )
 
-libres = gnome.compile_resources(
-    'lib', 'libmenuwidget.gresource.xml',
+wres = gnome.compile_resources(
+    'widget', 'libmenuwidget.gresource.xml',
     source_dir: '.',
     c_name: 'widget'
 )

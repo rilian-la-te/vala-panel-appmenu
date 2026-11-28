@@ -72,7 +72,7 @@ appmenu_inc = [include_directories('.'), include_directories('..')]
 
 appmenu_dep = declare_dependency(
     include_directories: appmenu_inc,
-    dependencies: [giounix],
+    dependencies: [giounix, importer_dep],
     sources: [files('ccode.vapi')],
     link_whole: appmenu_lib
 )
