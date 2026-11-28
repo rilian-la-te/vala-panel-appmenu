@@ -20,10 +20,10 @@ using GLib;
 
 namespace Appmenu
 {
-    public const string DBUS_DEFAULT_PATH = "/org/freedesktop/DBus";
-    public const string DBUS_DEFAULT_NAME= "org.freedesktop.DBus";
+    internal const string DBUS_DEFAULT_PATH = "/org/freedesktop/DBus";
+    internal const string DBUS_DEFAULT_NAME= "org.freedesktop.DBus";
     [DBus (name = "org.freedesktop.DBus")]
-    public interface DBusMain : DBusProxy
+    internal interface DBusMain : DBusProxy
     {
         [DBus (name = "GetConnectionUnixProcessID")]
         public abstract uint get_connection_unix_process_id(string id) throws Error;
