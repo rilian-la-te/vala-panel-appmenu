@@ -63,10 +63,13 @@ if backend_wayfire
     appmenu_deps += json_glib
 endif
 
-appmenu_lib = static_library('libmenuprovider',
+appmenu_lib = library(meson.project_name()+'-glib',
         sources, menuprovider_dbus, config, vala_config,
         dependencies: appmenu_deps,
         include_directories: config_inc,
+        version: meson.project_version(),
+        install: true,
+        soversion: 0,
         pic: true
     )
 appmenu_inc = [include_directories('.'), include_directories('..')]
@@ -75,5 +78,5 @@ appmenu_dep = declare_dependency(
     include_directories: appmenu_inc,
     dependencies: [giounix, importer_dep],
     sources: [files('ccode.vapi')],
-    link_whole: appmenu_lib
+    link_with: appmenu_lib
 )
