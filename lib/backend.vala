@@ -24,12 +24,12 @@ namespace Appmenu
     public abstract class Backend : Object
     {
         protected ModelType type = ModelType.NONE;
-        protected static DBusMenuRegistrarProxy proxy;
+        protected static Registrar proxy;
         public Helper? helper = null;
         public static TitleFilter? title_filter = null;
         static construct
         {
-            proxy = new DBusMenuRegistrarProxy();
+            proxy = (Registrar) GLib.Object.new (typeof (Registrar));
         }
         construct
         {

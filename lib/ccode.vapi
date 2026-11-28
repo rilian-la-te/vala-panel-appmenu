@@ -69,3 +69,14 @@ public abstract class Appmenu.Helper: Object
     public GLib.HashTable<unowned string, GLib.ActionGroup> actions;
     public signal void content_updated();
 }
+
+[CCode(cheader_filename="registrar.h", type_id = "appmenu_registrar_get_type()")]
+public class Appmenu.Registrar: Object
+{
+    [CCode (has_construct_function = false)]
+    public Registrar();
+    public void get_menu_for_window(uint window, out string name, out ObjectPath path);
+    public signal void registrar_changed(bool have_registrar);
+    public signal void window_registered(uint window_id, string service, ObjectPath path);
+    public signal void window_unregistered(uint window_id);
+}

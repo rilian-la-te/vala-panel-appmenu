@@ -1,6 +1,5 @@
 sources = files(
     'backend.vala',
-    'registrar.vala',
     'menu-provider.vala',
     'helper-desktop.vala',
     'helper-dbus.vala',
@@ -8,12 +7,22 @@ sources = files(
     'helper-menumodel.vala',
     'helper.c',
     'helper.h',
+    'registrar.c',
+    'registrar.h',
     'launcher.c',
     'launcher.h',
     'register.c',
     'matcher.c',
     'matcher.h',
     'ccode.vapi',
+)
+
+menuprovider_dbus = gnome.gdbus_codegen(
+    'registrar-interface',
+    sources: 'com.canonical.AppMenu.Registrar.xml',
+    interface_prefix: 'com.canonical.Appmenu',
+    autocleanup: 'all',
+    namespace: 'Registrar'
 )
 
 xcb_src = files(
@@ -54,7 +63,7 @@ if backend_wayfire
 endif
 
 appmenu_lib = static_library('libmenuprovider',
-        sources, config,
+        sources, menuprovider_dbus, config,
         dependencies: appmenu_deps,
         pic: true
     )
