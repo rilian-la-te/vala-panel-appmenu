@@ -1,0 +1,9 @@
+{
+  global:
+    appmenu_provider_get_type;
+    appmenu_provider_new;
+    appmenu_provider_get_menu;
+    appmenu_provider_get_actions;
+  local:
+    *;
+};

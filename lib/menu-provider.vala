@@ -6,7 +6,7 @@ namespace Appmenu
 {
     [CCode (cname = "appmenu_get_applicable_backend")]
     private extern static Backend? register_backend ();
-    public class MenuProvider: GLib.Object
+    public class Provider: GLib.Object
     {
         private Backend backend;
         private ulong backend_connector = 0;

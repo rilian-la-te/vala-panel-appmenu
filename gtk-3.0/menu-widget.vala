@@ -35,7 +35,7 @@ namespace Appmenu
         private Gtk.CssProvider provider;
         private GLib.MenuModel? menubar = null;
         private GLib.HashTable<unowned string, GLib.ActionGroup?> action_groups = new GLib.HashTable<unowned string, GLib.ActionGroup?>(str_hash, str_equal);
-        private MenuProvider menu_provider = new MenuProvider();
+        private Provider menu_provider = new Provider();
         private Gtk.MenuBar mwidget = new Gtk.MenuBar();
         private ulong backend_connector = 0;
         private ulong compact_connector = 0;

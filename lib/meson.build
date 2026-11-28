@@ -68,6 +68,7 @@ appmenu_lib = library(meson.project_name()+'-glib',
         dependencies: appmenu_deps,
         include_directories: config_inc,
         version: meson.project_version(),
+        link_args: ['-Wl,--version-script=' + meson.current_source_dir() / 'vala-panel-appmenu.map'],
         install: true,
         soversion: 0,
         pic: true
