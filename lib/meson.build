@@ -63,15 +63,16 @@ if backend_wayfire
 endif
 
 appmenu_lib = static_library('libmenuprovider',
-        sources, menuprovider_dbus, config,
+        sources, menuprovider_dbus, config, vala_config,
         dependencies: appmenu_deps,
+        include_directories: config_inc,
         pic: true
     )
-appmenu_inc = include_directories('.')
+appmenu_inc = [include_directories('.'), include_directories('..')]
 
 appmenu_dep = declare_dependency(
     include_directories: appmenu_inc,
     dependencies: [giounix],
     sources: [files('ccode.vapi')],
-    link_with: appmenu_lib
+    link_whole: appmenu_lib
 )

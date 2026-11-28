@@ -82,11 +82,12 @@ budgie_found = bp.found()
 conf_data = configuration_data()
 conf_data.set('GETTEXT_PACKAGE', meson.project_name())
 conf_data.set('LOCALE_DIR', join_paths(prefix,localedir))
-conf_data.set('CMAKE_INSTALL_PREFIX', prefix)
 
-config = configure_file(input : join_paths('vapi','config.vala.in'),
-               output : 'config.vala',
+config = configure_file(input : 'config.h.in',
+               output : 'config.h',
 			   configuration : conf_data)
+config_inc = include_directories('.')
+vala_config = files('vapi/config.vapi')
 
 desktop_kwargs = {
       'type': 'desktop',

@@ -11,7 +11,7 @@ valac = meson.get_compiler('vala')
 posix_dep = valac.find_library('posix')
 
 widget_lib = static_library('libmenuwidget-gtk3',
-    sources,
+    sources, vala_config, config,
     dependencies: [gtk, appmenu_dep],
     pic: true
 )
