@@ -80,3 +80,17 @@ public class Appmenu.Registrar: Object
     public signal void window_registered(uint window_id, string service, ObjectPath path);
     public signal void window_unregistered(uint window_id);
 }
+[CCode (cheader_filename="backend.h",has_target = false)]
+public delegate string? Appmenu.TitleFilter(int64 pid, string? class_name, string? window_name);
+[CCode(cheader_filename="backend.h", type_id = "appmenu_backend_get_type()")]
+public abstract class Appmenu.Backend: Object
+{
+    protected ModelType type;
+    protected static Registrar proxy;
+    public Helper? helper;
+    public static TitleFilter? title_filter;
+    [CCode (has_construct_function = false)]
+    protected Backend();
+    public signal void active_model_changed();
+    protected abstract void update_helper();
+}

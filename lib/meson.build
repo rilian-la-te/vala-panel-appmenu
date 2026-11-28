@@ -1,10 +1,11 @@
 sources = files(
-    'backend.vala',
     'menu-provider.vala',
     'helper-desktop.vala',
     'helper-dbus.vala',
     'helper-dbusmenu.vala',
     'helper-menumodel.vala',
+    'backend.c',
+    'backend.h',
     'helper.c',
     'helper.h',
     'registrar.c',
