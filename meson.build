@@ -105,7 +105,7 @@ subproject('registrar', required: get_option('registrar'))
 subproject('jayatana', required: get_option('jayatana'))
 subproject('appmenu-gtk-module', required: get_option('appmenu-gtk-module'))
 
-subdir('lib')
+subdir('glib')
 subdir('gtk-3.0')
 subdir('applets')
 subdir('data')
