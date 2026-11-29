@@ -71,6 +71,7 @@ xc = dependency('libxfconf-0', required: get_option('xfce'), disabler : true)
 xp = xc.found() ? xp : disabler()
 
 bp = dependency(['budgie-3.0', 'budgie-2.0', 'budgie-1.0'], required: get_option('budgie'), disabler : true)
+appmenu_dep = dependency('vala-panel-appmenu-glib', required: get_option('system-lib'))
 
 
 #################
@@ -100,7 +101,9 @@ subproject('registrar', required: get_option('registrar'))
 subproject('jayatana', required: get_option('jayatana'))
 subproject('appmenu-gtk-module', required: get_option('appmenu-gtk-module'))
 
-subdir('glib')
+if not appmenu_dep.found()
+    subdir('glib')
+endif
 subdir('gtk-3.0')
 subdir('applets')
 subdir('data')

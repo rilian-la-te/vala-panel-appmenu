@@ -67,7 +67,7 @@ endif
 appmenu_name = meson.project_name()+'-glib'
 
 appmenu_lib = library(appmenu_name,
-        sources, menuprovider_dbus, config, vala_config,
+        sources, menuprovider_dbus, config, vala_config, libres,
         dependencies: appmenu_deps,
         include_directories: config_inc,
         version: meson.project_version(),
