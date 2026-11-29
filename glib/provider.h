@@ -65,4 +65,14 @@ GHashTable *global_menu_provider_get_actions(GlobalMenuProvider *self);
  */
 void global_menu_provider_set_title_filter(GlobalMenuProvider *self, GlobalMenuTitleFilter filter);
 
+/**
+ * global_menu_set_wayland_display:
+ * @display: (nullable): the host's `struct wl_display`, or %NULL
+ *
+ * Gives the library the Wayland connection the host already has, for
+ * backends that talk to the compositor. Call it before creating a
+ * #GlobalMenuProvider. Without it those backends open their own connection.
+ */
+void global_menu_set_wayland_display(gpointer display);
+
 G_END_DECLS

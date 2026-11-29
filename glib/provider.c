@@ -19,6 +19,13 @@ static guint global_menu_provider_signals[GLOBAL_MENU_PROVIDER_NUM_SIGNALS] = { 
 
 extern GObject *appmenu_get_applicable_backend();
 
+gpointer appmenu_wayland_display = NULL;
+
+void global_menu_set_wayland_display(gpointer display)
+{
+	appmenu_wayland_display = display;
+}
+
 G_DEFINE_TYPE(GlobalMenuProvider, global_menu_provider, G_TYPE_OBJECT);
 
 GlobalMenuProvider *global_menu_provider_new()

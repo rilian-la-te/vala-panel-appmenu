@@ -5,6 +5,7 @@
     global_menu_provider_get_menu;
     global_menu_provider_get_actions;
     global_menu_provider_set_title_filter;
+    global_menu_set_wayland_display;
   local:
     *;
 };
