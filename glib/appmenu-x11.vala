@@ -179,6 +179,7 @@ namespace Appmenu
             uint win = current_window();
             type = ModelType.NONE;
             lookup_menu(win);
+            update_helper();
             active_model_changed();
             delayed_menu_update_id = 0;
             return false;
@@ -191,6 +192,7 @@ namespace Appmenu
             uint win = current_window();
             type = ModelType.NONE;
             lookup_menu(win);
+            update_helper();
             active_model_changed();
         }
         private void lookup_menu(uint xid)
