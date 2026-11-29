@@ -41,8 +41,6 @@ glib_ver = '>=2.52.0'
 giounix = dependency('gio-unix-2.0', version: glib_ver)
 importer_dep = dependency('appmenu-glib-translator', version: '>=26.12', fallback : ['appmenu-glib-translator', 'translator_dep'])
 
-gdkpixbuf = dependency('gdk-pixbuf-2.0', required: false)
-
 gtk_ver = '>=3.22.0'
 gtk = dependency('gtk+-3.0', version: gtk_ver)
 
