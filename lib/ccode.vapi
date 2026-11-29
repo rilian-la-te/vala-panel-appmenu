@@ -22,34 +22,34 @@ using GLib;
 namespace Launcher
 {
     [CCode (cheader_filename="launcher.h",cname="menu_launch_id")]
-    public static void activate_menu_launch_id(SimpleAction? action, Variant? param, void* user_data);
+    internal static void activate_menu_launch_id(SimpleAction? action, Variant? param, void* user_data);
     [CCode (cheader_filename="launcher.h",cname="menu_launch_uri")]
-    public static void activate_menu_launch_uri(SimpleAction? action, Variant? param, void* user_data);
+    internal static void activate_menu_launch_uri(SimpleAction? action, Variant? param, void* user_data);
     [CCode (cheader_filename="launcher.h",cname="menu_launch_command")]
-    public static void activate_menu_launch_command(SimpleAction? action, Variant? param, void* user_data);
+    internal static void activate_menu_launch_command(SimpleAction? action, Variant? param, void* user_data);
     [CCode (cname="posix_get_cmdline_string",cheader_filename="launcher.h")]
-    public static string? posix_get_cmdline_string(string filename);
+    internal static string? posix_get_cmdline_string(string filename);
 }
 [CCode (cprefix="")]
 namespace MenuMaker
 {
     [CCode (cheader_filename="launcher.h",cname="vala_panel_launch_with_context")]
-    public static bool launch_with_context(DesktopAppInfo info, GLib.List<string>? uris, GLib.AppLaunchContext? cxt);
+    internal static bool launch_with_context(DesktopAppInfo info, GLib.List<string>? uris, GLib.AppLaunchContext? cxt);
     [CCode (cheader_filename="launcher.h",cname="vala_panel_get_default_for_uri")]
-    public static AppInfo get_default_for_uri(string uri);
+    internal static AppInfo get_default_for_uri(string uri);
 }
 
 [CCode(cheader_filename="matcher.h")]
-public class ValaPanel.Matcher : GLib.Object
+internal class ValaPanel.Matcher : GLib.Object
 {
     [CCode (has_construct_function = false)]
     private Matcher();
-    public static Matcher @get();
-    public unowned GLib.DesktopAppInfo match_arbitrary(string class, string group, string gtk_id, int pid);
+    internal static Matcher @get();
+    internal unowned GLib.DesktopAppInfo match_arbitrary(string class, string group, string gtk_id, int pid);
 }
 
 [CCode(cheader_filename="helper.h")]
-public enum Appmenu.ModelType
+internal enum Appmenu.ModelType
 {
     NONE,
     STUB,
@@ -59,38 +59,38 @@ public enum Appmenu.ModelType
 }
 
 [CCode(cheader_filename="helper.h", type_id = "appmenu_helper_get_type()")]
-public abstract class Appmenu.Helper: Object
+internal abstract class Appmenu.Helper: Object
 {
     protected static GLib.MenuModel create_model(GLib.MenuModel? appmenu, GLib.MenuModel? menubar);
     protected static void merge_actions(GLib.HashTable<unowned string, GLib.ActionGroup> src, GLib.HashTable<unowned string, GLib.ActionGroup> dst);
     [CCode (has_construct_function = false)]
     protected Helper();
-    public GLib.MenuModel menu;
-    public GLib.HashTable<unowned string, GLib.ActionGroup> actions;
-    public signal void content_updated();
+    internal GLib.MenuModel menu;
+    internal GLib.HashTable<unowned string, GLib.ActionGroup> actions;
+    internal signal void content_updated();
 }
 
 [CCode(cheader_filename="registrar.h", type_id = "appmenu_registrar_get_type()")]
-public class Appmenu.Registrar: Object
+internal class Appmenu.Registrar: Object
 {
     [CCode (has_construct_function = false)]
-    public Registrar();
-    public void get_menu_for_window(uint window, out string name, out ObjectPath path);
-    public signal void registrar_changed(bool have_registrar);
-    public signal void window_registered(uint window_id, string service, ObjectPath path);
-    public signal void window_unregistered(uint window_id);
+    internal Registrar();
+    internal void get_menu_for_window(uint window, out string name, out ObjectPath path);
+    internal signal void registrar_changed(bool have_registrar);
+    internal signal void window_registered(uint window_id, string service, ObjectPath path);
+    internal signal void window_unregistered(uint window_id);
 }
 [CCode (cheader_filename="backend.h",has_target = false)]
-public delegate string? Appmenu.TitleFilter(int64 pid, string? class_name, string? window_name);
+internal delegate string? Appmenu.TitleFilter(int64 pid, string? class_name, string? window_name);
 [CCode(cheader_filename="backend.h", type_id = "appmenu_backend_get_type()")]
-public abstract class Appmenu.Backend: Object
+internal abstract class Appmenu.Backend: Object
 {
     protected ModelType type;
     protected static Registrar proxy;
-    public Helper? helper;
-    public static TitleFilter? title_filter;
+    internal Helper? helper;
+    internal static TitleFilter? title_filter;
     [CCode (has_construct_function = false)]
     protected Backend();
-    public signal void active_model_changed();
+    internal signal void active_model_changed();
     protected abstract void update_helper();
 }
