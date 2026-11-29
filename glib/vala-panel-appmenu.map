@@ -4,6 +4,7 @@
     global_menu_provider_new;
     global_menu_provider_get_menu;
     global_menu_provider_get_actions;
+    global_menu_provider_set_title_filter;
   local:
     *;
 };
