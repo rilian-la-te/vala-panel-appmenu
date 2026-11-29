@@ -1,0 +1,2 @@
+Provider.get_actions type_arguments="unowned string,GLib.ActionGroup" nullable=true
+TitleFilter closure=-1

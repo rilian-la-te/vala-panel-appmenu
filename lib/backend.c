@@ -21,7 +21,7 @@ static guint appmenu_backend_signals[APPMENU_BACKEND_NUM_SIGNALS] = { 0 };
 G_DEFINE_ABSTRACT_TYPE(AppmenuBackend, appmenu_backend, G_TYPE_OBJECT)
 
 AppmenuRegistrar *appmenu_backend_proxy         = NULL;
-AppmenuTitleFilter appmenu_backend_title_filter = NULL;
+GlobalMenuTitleFilter appmenu_backend_title_filter = NULL;
 
 static GObject *appmenu_backend_constructor(GType type, guint n_construct_properties,
                                             GObjectConstructParam *construct_properties);

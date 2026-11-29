@@ -28,8 +28,8 @@ public class AppmenuPlugin : Xfce.PanelPlugin {
         GLib.Intl.bindtextdomain(Config.GETTEXT_PACKAGE,Config.LOCALE_DIR);
         GLib.Intl.bind_textdomain_codeset(Config.GETTEXT_PACKAGE,"UTF-8");
         GLib.Intl.textdomain(Config.GETTEXT_PACKAGE);
-        Appmenu.Backend.title_filter = xfce_title_filter;
         var layout = new MenuWidget();
+        layout.menu_provider.set_title_filter(xfce_title_filter);
         widget = layout;
         add(widget);
         add_action_widget(widget);

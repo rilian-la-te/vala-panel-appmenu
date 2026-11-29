@@ -1,11 +1,12 @@
 sources = files(
-    'menu-provider.vala',
     'helper-desktop.vala',
     'helper-dbus.vala',
     'helper-dbusmenu.vala',
     'helper-menumodel.vala',
     'backend.c',
     'backend.h',
+    'provider.c',
+    'provider.h',
     'helper.c',
     'helper.h',
     'registrar.c',
@@ -47,37 +48,74 @@ libres = gnome.compile_resources(
 )
 valac = meson.get_compiler('vala')
 posix_dep = valac.find_library('posix')
-
-importer_dep = dependency('appmenu-glib-translator', version: '>=26.12', fallback : ['appmenu-glib-translator', 'translator_dep'])
-
 appmenu_deps = [giounix, importer_dep, posix_dep]
+appmenu_pc = [giounix, importer_dep]
 if backend_x11
     xcb_lib = static_library('xcb', xcb_c_src, dependencies: [xcb, xcb_icccm, xcb_ewmh, giounix])
     xcb_inline = declare_dependency(include_directories: include_directories('.'), link_whole: xcb_lib)
     sources += xcb_src
 	appmenu_deps += xcb_inline
+    appmenu_pc += [xcb, xcb_icccm, xcb_ewmh]
 endif
 
 if backend_wayfire
     sources += wayfire_src
     appmenu_deps += json_glib
+    appmenu_pc += json_glib
 endif
 
-appmenu_lib = library(meson.project_name()+'-glib',
+appmenu_name = meson.project_name()+'-glib'
+
+appmenu_lib = library(appmenu_name,
         sources, menuprovider_dbus, config, vala_config,
         dependencies: appmenu_deps,
         include_directories: config_inc,
         version: meson.project_version(),
         link_args: ['-Wl,--version-script=' + meson.current_source_dir() / 'vala-panel-appmenu.map'],
+        vala_vapi: appmenu_name + '-internal.vapi',
         install: true,
         soversion: 0,
         pic: true
     )
 appmenu_inc = [include_directories('.'), include_directories('..')]
 
+appmenu_public = ['provider.h']
+pkgconfig.generate(appmenu_lib,
+             name: appmenu_name,
+             description: 'A library for HUDs and GlobalMenu widgets for getting a MenuModel and ActionGroup of current window',
+             requires: [giounix, importer_dep],
+             requires_private: appmenu_pc,
+             extra_cflags: ['-I${includedir}/'+appmenu_name]
+            )
+install_headers(appmenu_public, subdir : appmenu_name)
+nsname = 'GlobalMenu'
+appmenu_gir = gnome.generate_gir(appmenu_lib,
+                    sources: appmenu_public,
+                    includes: ['GObject-2.0', 'Gio-2.0'],
+                    header: appmenu_public,
+                    namespace: nsname,
+                    identifier_prefix: 'GlobalMenu',
+                    symbol_prefix: 'global_menu',
+                    nsversion: meson.project_version(),
+                    install: true
+)
+
+metadata = configure_file(
+            input : 'metadata.in',
+            output : nsname+'-'+meson.project_version()+'.metadata',
+            copy: true
+            )
+
+appmenu_vapi = gnome.generate_vapi(appmenu_name,
+    sources: appmenu_gir[0],
+    packages: 'gio-2.0',
+    metadata_dirs: meson.current_build_dir(),
+    install: true,
+)
+
 appmenu_dep = declare_dependency(
     include_directories: appmenu_inc,
-    dependencies: [giounix, importer_dep],
+    dependencies: [giounix, importer_dep, appmenu_vapi],
     sources: [files('ccode.vapi')],
     link_with: appmenu_lib
 )

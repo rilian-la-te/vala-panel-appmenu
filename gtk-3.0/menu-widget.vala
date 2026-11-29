@@ -17,6 +17,7 @@
  */
 
 using GLib;
+using GlobalMenu;
 
 namespace Key
 {
@@ -30,12 +31,12 @@ namespace Appmenu
     {
         public bool compact_mode {get; set; default = false;}
         public bool bold_application_name {get; set; default = false;}
+        public Provider menu_provider = new Provider();
         private Gtk.Adjustment? scroll_adj = null;
         private Gtk.ScrolledWindow? scroller = null;
         private Gtk.CssProvider provider;
         private GLib.MenuModel? menubar = null;
         private GLib.HashTable<unowned string, GLib.ActionGroup?> action_groups = new GLib.HashTable<unowned string, GLib.ActionGroup?>(str_hash, str_equal);
-        private Provider menu_provider = new Provider();
         private Gtk.MenuBar mwidget = new Gtk.MenuBar();
         private ulong backend_connector = 0;
         private ulong compact_connector = 0;

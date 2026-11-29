@@ -80,7 +80,7 @@ internal class Appmenu.Registrar: Object
     internal signal void window_registered(uint window_id, string service, ObjectPath path);
     internal signal void window_unregistered(uint window_id);
 }
-[CCode (cheader_filename="backend.h",has_target = false)]
+[CCode (cheader_filename="provider.h",has_target = false, cname="GlobalMenuTitleFilter")]
 internal delegate string? Appmenu.TitleFilter(int64 pid, string? class_name, string? window_name);
 [CCode(cheader_filename="backend.h", type_id = "appmenu_backend_get_type()")]
 internal abstract class Appmenu.Backend: Object

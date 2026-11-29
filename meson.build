@@ -2,7 +2,7 @@ project(
   'vala-panel-appmenu',
   'vala',
   'c',
-version : '26.11',
+version : '26.12',
 meson_version : '>=1.3.0',
 license : 'LGPL-3.0-or-later',
 default_options : ['c_std=gnu11', 'buildtype=debugoptimized', 'warning_level=1']
@@ -23,6 +23,7 @@ add_project_arguments(['--vapidir', vapi_dir], language: 'vala')
 
 gnome = import('gnome')
 i18n = import('i18n')
+pkgconfig = import('pkgconfig')
 
 ###############
 # Directories #
@@ -38,6 +39,7 @@ schema_dir = join_paths(get_option('datadir'), 'glib-2.0', 'schemas')
 ################
 glib_ver = '>=2.52.0'
 giounix = dependency('gio-unix-2.0', version: glib_ver)
+importer_dep = dependency('appmenu-glib-translator', version: '>=26.12', fallback : ['appmenu-glib-translator', 'translator_dep'])
 
 gdkpixbuf = dependency('gdk-pixbuf-2.0', required: false)
 
