@@ -35,7 +35,7 @@ subdir('importer')
 subdir('exporter')
 subdir('parser')
 
-translator_name = 'appmenu-glib-translator'
+translator_name = meson.project_name()
 translator_public = [imp_public, exp_public, parser_public]
 translator_inc = [include_directories('.'), imp_inc, exp_inc, parser_inc]
 
