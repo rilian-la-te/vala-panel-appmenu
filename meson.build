@@ -103,11 +103,11 @@ subproject('appmenu-gtk-module', required: get_option('appmenu-gtk-module'))
 
 if not appmenu_dep.found()
     subdir('glib')
+    subdir('po')
 endif
 subdir('gtk-3.0')
 subdir('applets')
 subdir('data')
-subdir('po')
 
 install_data('README.md', install_dir : join_paths(get_option('datadir'), 'doc', meson.project_name()))
 install_data('LICENSE', install_dir : join_paths(get_option('datadir'), 'licenses', meson.project_name()))
