@@ -41,6 +41,16 @@ wayfire_src = files(
     'appmenu-wayfire.vala'
 ) 
 
+mate_src = files(
+    'appmenu-mate.vala',
+    'mate-wayland.vapi',
+)
+
+mate_c_src = files(
+    'mate-wayland.c',
+    'mate-wayland.h',
+)
+
 libres = gnome.compile_resources(
     'lib', 'ui/libappmenu.gresource.xml',
     source_dir: 'ui',
@@ -62,6 +72,16 @@ if backend_wayfire
     sources += wayfire_src
     appmenu_deps += json_glib
     appmenu_pc += json_glib
+endif
+
+if backend_mate
+    wl_mod = import('unstable-wayland')
+    mate_protocol = wl_mod.scan_xml(files('protocols/mate-appmenu-v1.xml'), client: true, server: false)
+    mate_lib = static_library('mate-wayland', mate_c_src, mate_protocol, dependencies: [wayland_client, giounix])
+    mate_inline = declare_dependency(include_directories: include_directories('.'), link_whole: mate_lib)
+    sources += mate_src
+    appmenu_deps += mate_inline
+    appmenu_pc += wayland_client
 endif
 
 appmenu_name = meson.project_name()+'-glib'
@@ -122,7 +142,8 @@ appmenu_dep = declare_dependency(
 summary(
         {
           'X11': backend_x11,
-          'Wayfire': backend_wayfire
+          'Wayfire': backend_wayfire,
+          'MATE': backend_mate
         },
         section: appmenu_name + ' backends'
         )

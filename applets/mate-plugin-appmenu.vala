@@ -19,11 +19,24 @@
 using Gtk;
 using GLib;
 using Appmenu;
+
+#if HAVE_GDK_WAYLAND
+[CCode (cheader_filename = "gdk/gdkwayland.h", cname = "gdk_wayland_display_get_type")]
+private extern GLib.Type gdk_wayland_display_get_type();
+[CCode (cheader_filename = "gdk/gdkwayland.h", cname = "gdk_wayland_display_get_wl_display")]
+private extern void* gdk_wayland_display_get_wl_display(Gdk.Display display);
+#endif
+
 private bool factory_callback(MatePanel.Applet applet, string iid)
 {
     if (iid != "AppmenuApplet") {
         return false;
     }
+#if HAVE_GDK_WAYLAND
+    var display = Gdk.Display.get_default();
+    if (display != null && display.get_type().is_a(gdk_wayland_display_get_type()))
+        GlobalMenu.set_wayland_display(gdk_wayland_display_get_wl_display(display));
+#endif
     applet.flags = MatePanel.AppletFlags.EXPAND_MAJOR | MatePanel.AppletFlags.EXPAND_MINOR;
     var layout = new Appmenu.MenuWidget();
     var settings = MatePanel.AppletSettings.@new(applet,"org.valapanel.appmenu");

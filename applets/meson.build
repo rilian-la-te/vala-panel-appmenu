@@ -9,8 +9,10 @@ vpp = shared_module('appmenu', vp_sources, config, vala_config,
 
 mate_applet_libdir = join_paths(mp.get_variable(pkgconfig:'libdir'),'mate-panel')
 mp_sources = files('mate-plugin-appmenu.vala')
+gdk_wayland = dependency('gtk+-wayland-3.0', required: false)
 mpp = shared_module('appmenu-mate', mp_sources, config, vala_config,
                 dependencies: [appmenu_dep, widget_dep, mp],
+                vala_args: gdk_wayland.found() ? ['--define=HAVE_GDK_WAYLAND'] : [],
                 install: true,
                 include_directories: config_inc,
                 install_dir: mate_applet_libdir
