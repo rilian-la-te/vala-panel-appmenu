@@ -61,19 +61,16 @@ if(not (backend_x11) and not(backend_wayfire))
 endif
 
 vp_ver = '>=24.03'
-vp = dependency('vala-panel', version:  vp_ver, required: get_option('valapanel'))
-vala_panel_found = vp.found()
+vp = dependency('vala-panel', version:  vp_ver, required: get_option('valapanel'), disabler : true)
 
 mp_ver = '>=1.20'
-mp = dependency('libmatepanelapplet-4.0', version: mp_ver, required: get_option('mate'))
-mate_found = mp.found()
+mp = dependency('libmatepanelapplet-4.0', version: mp_ver, required: get_option('mate'), disabler : true)
 
-xp = dependency('libxfce4panel-2.0', required: get_option('xfce'))
-xc = dependency('libxfconf-0', required: get_option('xfce'))
-xfce_found = xp.found() and xc.found()
+xp = dependency('libxfce4panel-2.0', required: get_option('xfce'), disabler : true)
+xc = dependency('libxfconf-0', required: get_option('xfce'), disabler : true)
+xp = xc.found() ? xp : disabler()
 
-bp = dependency(['budgie-3.0', 'budgie-2.0', 'budgie-1.0'], required: get_option('budgie'))
-budgie_found = bp.found()
+bp = dependency(['budgie-3.0', 'budgie-2.0', 'budgie-1.0'], required: get_option('budgie'), disabler : true)
 
 
 #################

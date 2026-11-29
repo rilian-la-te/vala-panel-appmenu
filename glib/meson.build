@@ -116,6 +116,13 @@ appmenu_vapi = gnome.generate_vapi(appmenu_name,
 appmenu_dep = declare_dependency(
     include_directories: appmenu_inc,
     dependencies: [giounix, importer_dep, appmenu_vapi],
-    sources: [files('ccode.vapi')],
     link_with: appmenu_lib
 )
+
+summary(
+        {
+          'X11': backend_x11,
+          'Wayfire': backend_wayfire
+        },
+        section: appmenu_name + ' backends'
+        )
