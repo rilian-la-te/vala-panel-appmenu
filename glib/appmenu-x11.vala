@@ -84,8 +84,6 @@ namespace Appmenu
         {
             var ctx = new GLib.AppLaunchContext();
             helper = null;
-            if(active_window == 0)
-                return;
             if(type == ModelType.MENUMODEL)
                 helper = get_menu_model_helper(active_window,ctx);
             else if(type == ModelType.DBUSMENU)
