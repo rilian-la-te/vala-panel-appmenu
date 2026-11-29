@@ -79,10 +79,10 @@ static void appmenu_registrar_init(AppmenuRegistrar *self)
 void appmenu_registrar_get_menu_for_window(AppmenuRegistrar *self, uint window, char **name,
                                            char **path)
 {
-	if (!self || !name || !*name || !path || !*path || !self->have_registrar)
+	if (!self || !name || !path)
 		return;
-
-	if (!registrar_xml_call_get_menu_for_window_sync(self->outer_registrar, window, name, path,
+	if (!self->have_registrar ||
+	    !registrar_xml_call_get_menu_for_window_sync(self->outer_registrar, window, name, path,
 	                                                 NULL, NULL))
 	{
 		*name = g_strdup("");
