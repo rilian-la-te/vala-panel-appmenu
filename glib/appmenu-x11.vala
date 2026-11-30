@@ -22,7 +22,7 @@ namespace Appmenu
          * this instance holds one of those references until it finalizes. */
         private unowned Xcb.Aux? wm;
         private uint active_window = 0;
-        private int menu_update_delay = 500; // should be close enough to avoid flickering
+        private int menu_update_delay = 150; // should be close enough to avoid flickering
         private uint delayed_menu_update_id = 0;
 
         /* The window manager activity the helper reports. Declared here so that
@@ -181,7 +181,7 @@ namespace Appmenu
         private void on_window_closed(uint xid)
         {
             unregister_menu_window(xid);
-            delayed_menu_update_id = Timeout.add(menu_update_delay,menu_update_timeout);
+            on_active_window_changed();
         }
         private bool menu_update_timeout()
         {
@@ -193,16 +193,11 @@ namespace Appmenu
             delayed_menu_update_id = 0;
             return false;
         }
-        /* The helper reports the activity it notices rather than a previous window
-         * like wnck did, so the current focus is read here. */
         private void on_active_window_changed()
         {
             reset_menu_update_timeout();
-            uint win = current_window();
-            type = ModelType.NONE;
-            lookup_menu(win);
-            update_helper();
-            active_model_changed();
+            if (delayed_menu_update_id == 0)
+                delayed_menu_update_id = Timeout.add(menu_update_delay,menu_update_timeout);
         }
         private void lookup_menu(uint xid)
         {
