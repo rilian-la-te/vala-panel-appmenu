@@ -503,20 +503,18 @@ void vala_panel_xcb_aux_get_wm_class(void *connection, uint32_t window, char **i
 	xcb_icccm_get_wm_class_reply_wipe(&reply);
 }
 
-GAppInfo *vala_panel_xcb_aux_match_app(void *matcher, void *connection, uint32_t window)
+GAppInfo *vala_panel_xcb_aux_match_app(void *matcher, void *connection, uint32_t window, char** instance, char** group)
 {
 	XcbAux *self = (XcbAux *) connection;
 	if (!VALA_PANEL_IS_MATCHER(matcher) || !self || window == VPA_WINDOW_NONE)
 		return NULL;
 
-	g_autofree char *instance = NULL;
-	g_autofree char *group    = NULL;
-	vala_panel_xcb_aux_get_wm_class(connection, window, &instance, &group);
+	vala_panel_xcb_aux_get_wm_class(connection, window, instance, group);
 	g_autofree char *gtk_id = vala_panel_xcb_aux_get_utf8_prop(connection, window, "_GTK_APPLICATION_ID");
 	int64_t pid             = vala_panel_xcb_aux_get_pid(connection, window);
 
 	GDesktopAppInfo *info =
-	    vala_panel_matcher_match_arbitrary((ValaPanelMatcher *) matcher, instance, group, gtk_id, pid);
+	    vala_panel_matcher_match_arbitrary((ValaPanelMatcher *) matcher, *instance, *group, gtk_id, pid);
 	return G_APP_INFO(info);
 }
 

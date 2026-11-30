@@ -79,7 +79,22 @@ namespace Appmenu
         {
             return wm != null ? wm.get_active_window() : 0;
         }
-
+        public DesktopAppInfo? get_app_info(uint xid, out string title) {
+            string wmclass;
+            string instance;
+            DesktopAppInfo? info = wm.match_app(matcher,xid, out wmclass, out instance);
+            title = window_title(info, wmclass, instance, xid);
+            if (title_filter != null)
+            {
+                string? inst = null;
+                string? grp = null;
+                wm.get_wm_class(xid,out inst,out grp);
+                string? filtered = title_filter(wm.get_pid(xid),inst ?? "",title);
+                if (filtered != null)
+                    title = filtered;
+            }
+            return info;
+        }
         public override void update_helper()
         {
             var ctx = new GLib.AppLaunchContext();
@@ -99,8 +114,9 @@ namespace Appmenu
         }
         DBusMenuHelper get_dbus_menu_helper(uint xid,string name,ObjectPath path,GLib.AppLaunchContext ctx)
         {
-            DesktopAppInfo? info = wm.match_app(matcher,xid);
-            return new DBusMenuHelper(ctx,name,path,window_title(xid),info);
+            string title;
+            DesktopAppInfo? info = get_app_info(xid, out title);
+            return new DBusMenuHelper(ctx,name,path,title,info);
         }
         MenuModelHelper get_menu_model_helper(uint xid,GLib.AppLaunchContext ctx)
         {
@@ -110,29 +126,24 @@ namespace Appmenu
             var application_path = wm.get_utf8_prop(xid,"_GTK_APPLICATION_OBJECT_PATH");
             var window_path = wm.get_utf8_prop(xid,"_GTK_WINDOW_OBJECT_PATH");
             var unity_path = wm.get_utf8_prop(xid,"_UNITY_OBJECT_PATH");
-            DesktopAppInfo? info = wm.match_app(matcher,xid);
-            return new MenuModelHelper(ctx,gtk_unique_bus_name,app_menu_path,menubar_path,application_path,window_path,unity_path,window_title(xid),info);
+            string title;
+            DesktopAppInfo? info = get_app_info(xid, out title);
+            return new MenuModelHelper(ctx,gtk_unique_bus_name,app_menu_path,menubar_path,application_path,window_path,unity_path,title,info);
         }
         DBusAppMenu get_stub_helper(uint xid,GLib.AppLaunchContext ctx)
         {
-            string title = window_title(xid);
-            DesktopAppInfo? info = wm.match_app(matcher,xid);
-            if (title_filter != null)
-            {
-                string? inst = null;
-                string? grp = null;
-                wm.get_wm_class(xid,out inst,out grp);
-                string? filtered = title_filter(wm.get_pid(xid),inst ?? "",title);
-                if (filtered != null)
-                    title = filtered;
-            }
+            string title;
+            DesktopAppInfo? info = get_app_info(xid, out title);
             return new DBusAppMenu(ctx,title,(Posix.pid_t)wm.get_pid(xid),info);
         }
-        /* wnck fell back from a matched .desktop name to the application name and
-         * then to the window title; without Wnck.Application the window title is
-         * the closest equivalent. */
-        private string window_title(uint xid)
+        private string window_title(DesktopAppInfo? info, string? wmclass, string? instance, uint xid)
         {
+            if(info != null)
+                return info.get_name();
+            if(wmclass != null)
+                return wmclass;
+            if(instance != null)
+                return instance;
             string? name = wm.get_name(xid);
             return name != null ? name : "";
         }

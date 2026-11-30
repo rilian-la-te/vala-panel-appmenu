@@ -35,7 +35,7 @@ namespace Xcb {
 		internal bool is_desktop_window(uint window);
 
 		[CCode (cname = "vala_panel_xcb_aux_match_app", instance_pos = 1.5)]
-		internal unowned GLib.DesktopAppInfo? match_app(ValaPanel.Matcher matcher, uint window);
+		internal unowned GLib.DesktopAppInfo? match_app(ValaPanel.Matcher matcher, uint window, out string? wmclass, out string? instance);
 
 		[CCode (cname = "vala_panel_xcb_aux_add_listener")]
 		internal void add_listener(GLib.Object listener);

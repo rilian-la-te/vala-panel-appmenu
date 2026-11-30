@@ -30,7 +30,7 @@ void vala_panel_xcb_aux_get_wm_class(void *conn, uint32_t window, char **instanc
 
 gboolean vala_panel_xcb_aux_is_desktop_window(void *conn, uint32_t window);
 
-GAppInfo *vala_panel_xcb_aux_match_app(void *matcher, void *conn, uint32_t window);
+GAppInfo *vala_panel_xcb_aux_match_app(void *matcher, void *connection, uint32_t window, char** instance, char** group);
 
 gboolean is_applicable(void);
 
