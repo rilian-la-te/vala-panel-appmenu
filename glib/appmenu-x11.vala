@@ -102,7 +102,7 @@ namespace Appmenu
             if(type == ModelType.MENUMODEL)
                 helper = get_menu_model_helper(active_window,ctx);
             else if(type == ModelType.DBUSMENU)
-                create_dbusmenu_for_window(active_window,ctx);
+                helper = get_dbus_menu_helper(active_window,ctx);
             else if(type == ModelType.DESKTOP)
                 helper = new DesktopHelper(ctx);
             else if(type == ModelType.STUB)
@@ -112,9 +112,12 @@ namespace Appmenu
                     active_model_changed();
                 });
         }
-        DBusMenuHelper get_dbus_menu_helper(uint xid,string name,ObjectPath path,GLib.AppLaunchContext ctx)
+        DBusMenuHelper get_dbus_menu_helper(uint xid,GLib.AppLaunchContext ctx)
         {
+            string name;
+            ObjectPath path;
             string title;
+            proxy.get_menu_for_window(xid,out name, out path);
             DesktopAppInfo? info = get_app_info(xid, out title);
             return new DBusMenuHelper(ctx,name,path,title,info);
         }
@@ -154,18 +157,12 @@ namespace Appmenu
                 return;
             this.active_window = win;
             this.type = ModelType.DBUSMENU;
+            update_helper();
             active_model_changed();
         }
         private void unregister_menu_window(uint window_id)
         {
             desktop_windows.remove(window_id);
-        }
-        private void create_dbusmenu_for_window(uint xid,GLib.AppLaunchContext ctx)
-        {
-            string name;
-            ObjectPath path;
-            proxy.get_menu_for_window(xid,out name, out path);
-            helper = get_dbus_menu_helper(xid,name,path,ctx);
         }
         private void on_window_opened(uint xid)
         {
