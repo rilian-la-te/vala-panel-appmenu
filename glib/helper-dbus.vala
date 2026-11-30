@@ -85,6 +85,8 @@ namespace Appmenu
             var configurator = new SimpleActionGroup();
             configurator.add_action_entries(entries,this);
             GLib.MenuModel menu;
+            this.pid = pid;
+            this.ctx = ctx;
             try {
                 var file = GLib.resources_lookup_data("/org/vala-panel/appmenu/appmenu-stub.ui", GLib.ResourceLookupFlags.NONE);
                 menu = DBusMenu.parse_one((string) file.get_data(), Config.GETTEXT_PACKAGE);
