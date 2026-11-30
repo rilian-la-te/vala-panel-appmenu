@@ -245,7 +245,7 @@ namespace Appmenu
                     uint next = wm.get_transient_for(win);
                     if (next == 0)
                         next = wm.get_parent(win);
-                    if (next == 0 || !wm.is_desktop_window(next))
+                    if (next == 0 || wm.is_desktop_window(next))
                     {
                         this.active_window = xid;
                         type = ModelType.STUB;
