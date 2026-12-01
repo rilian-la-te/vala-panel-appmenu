@@ -53,7 +53,7 @@ jobs:
     steps:
       - name: Install dependencies
         shell: sh
-        run: apk add --no-cache nodejs python3 glib-dev meson ninja xz build-base git curl gtk+3.0-dev gtk+2.0-dev wayland-protocols wayland-dev gobject-introspection-dev vala weston mutter dbus nodejs
+        run: apk add --no-cache nodejs python3 glib-dev meson ninja xz build-base git curl gtk+3.0-dev gtk+2.0-dev wayland-protocols wayland-dev gobject-introspection-dev vala weston mutter dbus nodejs py3-gobject3
       - name: Fix git safe.directory
         shell: sh
         run: git config --global --add safe.directory '*'
@@ -86,7 +86,7 @@ jobs:
     steps:
       - name: Install dependencies
         shell: sh
-        run: apk add --no-cache nodejs python3 glib-dev meson ninja xz build-base git curl gobject-introspection-dev vala dbus
+        run: apk add --no-cache nodejs python3 glib-dev meson ninja xz build-base git curl gobject-introspection-dev vala dbus py3-gobject3
       - name: Fix git safe.directory
         shell: sh
         run: git config --global --add safe.directory '*'
