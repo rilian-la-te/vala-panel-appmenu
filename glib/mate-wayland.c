@@ -151,9 +151,9 @@ static gboolean open_display(void)
 {
 	if (display)
 		return TRUE;
-	if (appmenu_wayland_display)
+	if (appmenu_backend_data)
 	{
-		display     = appmenu_wayland_display;
+		display     = appmenu_backend_data;
 		own_display = FALSE;
 		return TRUE;
 	}

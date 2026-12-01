@@ -5,7 +5,7 @@
 
 G_BEGIN_DECLS
 
-extern gpointer appmenu_wayland_display;
+extern gpointer appmenu_backend_data;
 
 typedef void (*AppmenuMateChanged)(gboolean active, const char *app_id, const char *title,
                                    guint pid, const char *service_name, const char *object_path,

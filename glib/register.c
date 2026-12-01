@@ -18,3 +18,9 @@ GObject* appmenu_get_applicable_backend() {
         return appmenu_backend_wayfire_get_backend();
     return NULL;
 }
+
+gpointer appmenu_backend_data = NULL;
+void global_menu_set_wayland_display(gpointer display)
+{
+	appmenu_backend_data = display;
+}
