@@ -45,7 +45,7 @@ build-gtk-module-main:
    - >-
      dbus-run-session --
      mutter --headless --wayland --no-x11 --virtual-monitor 1024x768 --
-     meson test -C build --verbose
+     meson test -C build --print-errorlogs
    - meson install -C build --no-rebuild
    - meson dist -C build --no-tests
   artifacts:
@@ -61,7 +61,7 @@ build-glib-translator-main:
    - export VERSION=$(git describe --abbrev=0)
    - meson --prefix=/usr -Dtests=true build subprojects/appmenu-glib-translator
    - meson compile -C build
-   - meson test -C build --verbose
+   - meson test -C build --print-errorlogs
    - meson install -C build --no-rebuild
    - meson dist -C build --no-tests
   artifacts:

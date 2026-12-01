@@ -69,7 +69,7 @@ jobs:
           ln -s ../../appmenu-glib-translator subprojects/appmenu-gtk-module/subprojects/appmenu-glib-translator
           meson --prefix=/usr -Dtests=true build subprojects/appmenu-gtk-module
           meson compile -C build
-          dbus-run-session -- mutter --headless --wayland --no-x11 --virtual-monitor 1024x768 -- meson test -C build
+          dbus-run-session -- mutter --headless --wayland --no-x11 --virtual-monitor 1024x768 -- meson test -C build --print-errorlogs
           meson install -C build --no-rebuild
           meson dist -C build --no-tests
       - name: Upload artifacts
@@ -99,7 +99,7 @@ jobs:
           export VERSION=$(git describe --abbrev=0)
           meson --prefix=/usr -Dtests=true build subprojects/appmenu-glib-translator
           meson compile -C build
-          meson test -C build
+          meson test -C build --print-errorlogs
           meson install -C build --no-rebuild
           meson dist -C build --no-tests
       - name: Upload artifacts
