@@ -41,12 +41,12 @@ wayfire_src = files(
     'appmenu-wayfire.vala'
 ) 
 
-mate_src = files(
-    'appmenu-mate.vala',
+polo_src = files(
+    'appmenu-polo.vala',
     'mate-wayland.vapi',
 )
 
-mate_c_src = files(
+polo_c_src = files(
     'mate-wayland.c',
     'mate-wayland.h',
 )
@@ -74,13 +74,13 @@ if backend_wayfire
     appmenu_pc += json_glib
 endif
 
-if backend_mate
+if backend_polo
     wl_mod = import('unstable-wayland')
-    mate_protocol = wl_mod.scan_xml(files('protocols/mate-appmenu-v1.xml'), client: true, server: false)
-    mate_lib = static_library('mate-wayland', mate_c_src, mate_protocol, dependencies: [wayland_client, giounix])
-    mate_inline = declare_dependency(include_directories: include_directories('.'), link_whole: mate_lib)
-    sources += mate_src
-    appmenu_deps += mate_inline
+    polo_protocol = wl_mod.scan_xml(files('protocols/mate-appmenu-v1.xml'), client: true, server: false)
+    polo_lib = static_library('mate-wayland', polo_c_src, polo_protocol, dependencies: [wayland_client, giounix])
+    polo_inline = declare_dependency(include_directories: include_directories('.'), link_whole: polo_lib)
+    sources += polo_src
+    appmenu_deps += polo_inline
     appmenu_pc += wayland_client
 endif
 
@@ -143,7 +143,7 @@ summary(
         {
           'X11': backend_x11,
           'Wayfire': backend_wayfire,
-          'MATE': backend_mate
+          'Polo': backend_polo
         },
         section: appmenu_name + ' backends'
         )

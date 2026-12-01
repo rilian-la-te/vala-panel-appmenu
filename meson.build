@@ -47,7 +47,7 @@ gtk = dependency('gtk+-3.0', version: gtk_ver)
 backend_opt = get_option('wm_backend')
 backend_x11 =  'x11' in backend_opt
 backend_wayfire = 'wayfire' in backend_opt
-backend_mate = 'mate' in backend_opt
+backend_polo = 'polo' in backend_opt
 
 xcb = dependency('xcb', required: false)
 xcb_icccm = dependency('xcb-icccm', required: false)
@@ -59,9 +59,9 @@ backend_wayfire = backend_wayfire and json_glib.found()
 
 wayland_client = dependency('wayland-client', required: false)
 wayland_scanner = dependency('wayland-scanner', native: true, required: false)
-backend_mate = backend_mate and wayland_client.found() and wayland_scanner.found()
+backend_polo = backend_polo and wayland_client.found() and wayland_scanner.found()
 
-if(not (backend_x11) and not(backend_wayfire) and not(backend_mate))
+if(not (backend_x11) and not(backend_wayfire) and not(backend_polo))
     error('No backend available (xcb, json-glib or wayland-client required)')
 endif
 

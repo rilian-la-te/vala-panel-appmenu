@@ -6,7 +6,7 @@ using GLib;
 
 namespace Appmenu
 {
-    internal class BackendMate : Backend
+    internal class BackendPolo : Backend
     {
         private ValaPanel.Matcher matcher;
         private string app_id = "";
@@ -15,9 +15,9 @@ namespace Appmenu
         private string? service_name = null;
         private string? object_path = null;
 
-        public static BackendMate get_backend()
+        public static BackendPolo get_backend()
         {
-            return new BackendMate();
+            return new BackendPolo();
         }
 
         public static bool is_applicable()
@@ -31,7 +31,7 @@ namespace Appmenu
             MateWayland.start(on_changed);
         }
 
-        ~BackendMate()
+        ~BackendPolo()
         {
             MateWayland.stop();
         }
