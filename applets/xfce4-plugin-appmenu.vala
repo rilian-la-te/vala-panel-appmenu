@@ -35,6 +35,11 @@ public class AppmenuPlugin : Xfce.PanelPlugin {
         add_action_widget(widget);
         try{
             Xfconf.init();
+            unowned Xfconf.Channel xsettings = Xfconf.Channel.get("xsettings");
+            xsettings_menubar_owned = xsettings.has_property("/Gtk/ShellShowsMenubar");
+            xsettings_appmenu_owned = xsettings.has_property("/Gtk/ShellShowsAppmenu");
+            xsettings.set_bool("/Gtk/ShellShowsMenubar",true);
+            xsettings.set_bool("/Gtk/ShellShowsAppmenu",true);
             channel = this.get_channel();
             Xfconf.Property.bind(channel,this.get_property_base()+"/"+Key.COMPACT_MODE,typeof(bool),widget,Key.COMPACT_MODE);
             Xfconf.Property.bind(channel,this.get_property_base()+"/"+Key.BOLD_APPLICATION_NAME,typeof(bool),widget,Key.BOLD_APPLICATION_NAME);
@@ -119,8 +124,20 @@ public class AppmenuPlugin : Xfce.PanelPlugin {
     }
     private Xfconf.Channel channel;
     private unowned MenuWidget widget;
+    private bool xsettings_menubar_owned;
+    private bool xsettings_appmenu_owned;
 
     ~AppmenuPlugin() {
+        try{
+            if (xsettings_menubar_owned || xsettings_appmenu_owned) {
+                unowned Xfconf.Channel xsettings = Xfconf.Channel.get("xsettings");
+                if (xsettings_menubar_owned)
+                    xsettings.reset_property("/Gtk/ShellShowsMenubar",false);
+                if (xsettings_appmenu_owned)
+                    xsettings.reset_property("/Gtk/ShellShowsAppmenu",false);
+            }
+        } catch (Xfconf.Error e) {
+        }
         Xfconf.Property.unbind_all(this);
         Xfconf.shutdown();
     }
