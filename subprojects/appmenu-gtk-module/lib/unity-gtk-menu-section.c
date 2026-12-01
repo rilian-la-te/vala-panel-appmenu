@@ -218,7 +218,23 @@ static void unity_gtk_menu_section_get_item_attributes(GMenuModel *model, gint i
 
 			g_list_free(closures);
 		}
+#if GTK_MAJOR_VERSION == 3
+		if (accel_name == NULL)
+		{
+			GtkLabel *accel_label = gtk_menu_item_get_nth_label(item->menu_item, 0);
 
+			if (GTK_IS_ACCEL_LABEL(accel_label))
+			{
+				guint accel_key            = 0;
+				GdkModifierType accel_mods = 0;
+
+				gtk_accel_label_get_accel(GTK_ACCEL_LABEL(accel_label), &accel_key,
+				                          &accel_mods);
+				if (accel_key != 0)
+					accel_name = gtk_accelerator_name(accel_key, accel_mods);
+			}
+		}
+#endif
 		if (accel_name != NULL)
 			g_hash_table_insert(*attributes,
 			                    G_MENU_ATTRIBUTE_ACCEL,
