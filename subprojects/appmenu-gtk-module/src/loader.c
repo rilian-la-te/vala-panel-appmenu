@@ -32,6 +32,7 @@ static struct {
 
 static gboolean try_activate(void);
 
+/*
 static void pin_self(void)
 {
 	if (L.self_dl_handle)
@@ -43,7 +44,7 @@ static void pin_self(void)
 		return;
 	}
 
-	/* Pin mapping and promote symbols to RTLD_GLOBAL */
+	// Pin mapping and promote symbols to RTLD_GLOBAL
 	L.self_dl_handle = dlopen(self.dli_fname, RTLD_LAZY | RTLD_GLOBAL);
 	if (!L.self_dl_handle)
 		g_warning("appmenu loader: dlopen(self) failed: %s", dlerror());
@@ -89,6 +90,7 @@ static void arm_deadline_worker(void)
 	}
 	g_thread_unref(t);
 }
+*/
 
 static uint32_t get_gtk_version(void)
 {
@@ -226,7 +228,8 @@ G_MODULE_EXPORT void g_io_module_load(G_GNUC_UNUSED GIOModule *module)
 		return;
 
 	if (!try_activate())
-		arm_deadline_worker();
+		g_warning("You should use loader only in GTK applications, it should load on immodule phase\n");
+	/* arm_deadline_worker();*/
 }
 
 G_MODULE_EXPORT void g_io_module_unload(G_GNUC_UNUSED GIOModule *module)
@@ -236,8 +239,8 @@ G_MODULE_EXPORT void g_io_module_unload(G_GNUC_UNUSED GIOModule *module)
 G_MODULE_EXPORT char **g_io_module_query(void)
 {
 	static const char *const eps[] = {
-		G_VFS_EXTENSION_POINT_NAME,
-		G_SETTINGS_BACKEND_EXTENSION_POINT_NAME,
+		/*		G_VFS_EXTENSION_POINT_NAME,
+		G_SETTINGS_BACKEND_EXTENSION_POINT_NAME, */
 		GTK_IM_MODULE_EXTENSION_POINT_NAME,
 		GTK_MEDIA_FILE_EXTENSION_POINT_NAME,
 		GTK_PRINT_BACKEND_EXTENSION_POINT_NAME,
