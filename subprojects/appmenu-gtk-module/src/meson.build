@@ -4,8 +4,6 @@ module_sources = files(
     'menu-shell-data.h',
     'hijack.c',
     'hijack.h',
-    'support.c',
-    'support.h',
 )
 
 common_gtk_sources = files(
@@ -14,6 +12,8 @@ common_gtk_sources = files(
     'window-data-priv.h',
     'platform.c',
     'platform.h',
+    'support.c',
+    'support.h',
 )
 
 config_sources = files(
