@@ -38,8 +38,6 @@ else
     wl_sources = []
 endif
 
-module_subdirs = ['gtk-2.0','gtk-3.0']
-
 if build_gtk2
     subdir('gtk-2.0')
 endif
