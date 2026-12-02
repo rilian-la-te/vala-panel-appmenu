@@ -1,4 +1,4 @@
-option('gtk', type: 'array', choices : ['2','3'],  value: ['2','3'], description: 'Supported GTK versions')
+option('gtk', type: 'array', choices : ['2','3','4'],  value: ['2','3'], description: 'Supported GTK versions')
 option('tests', type : 'boolean', value : false, description: 'Parser tests')
 option('docs', type : 'boolean', value : false, description: 'Library documentation')
-option('wayland', type: 'boolean', value: true, description: 'Build Wayland API - only for GTK3')
+option('wayland', type: 'boolean', value: true, description: 'Build Wayland API - only for GTK3+')
