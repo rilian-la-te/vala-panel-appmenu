@@ -52,10 +52,6 @@ if build_gtk3
     subdir('gtk-3.0')
 endif
 
-
-loader_mod = shared_module(
-    'appmenu-loader', files('loader.c'), config_sources,
-    dependencies: giounix,
-    include_directories: appmenu_inc,
-    install: false,
-)
+if build_gtk4
+    subdir('gtk-4.0')
+endif
