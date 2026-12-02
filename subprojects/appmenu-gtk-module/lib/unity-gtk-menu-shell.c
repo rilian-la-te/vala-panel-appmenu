@@ -511,6 +511,12 @@ static void unity_gtk_menu_shell_handle_item_use_underline(UnityGtkMenuShell *sh
 	unity_gtk_menu_shell_handle_item_label(shell, item);
 }
 
+static void unity_gtk_menu_shell_handle_item_accel(UnityGtkMenuShell *shell,
+                                                   UnityGtkMenuItem *item)
+{
+	unity_gtk_menu_shell_update_item(shell, item);
+}
+
 static void unity_gtk_menu_shell_handle_item_accel_path(UnityGtkMenuShell *shell,
                                                         UnityGtkMenuItem *item)
 {
@@ -1049,6 +1055,7 @@ void unity_gtk_menu_shell_handle_item_notify(UnityGtkMenuShell *shell, UnityGtkM
 	static const char *label_name;
 	static const char *use_underline_name;
 	static const char *accel_path_name;
+	static const char *accel_name;
 	static const char *active_name;
 	static const char *parent_name;
 	static const char *submenu_name;
@@ -1074,6 +1081,8 @@ void unity_gtk_menu_shell_handle_item_notify(UnityGtkMenuShell *shell, UnityGtkM
 		parent_name = g_intern_static_string("parent");
 	if (G_UNLIKELY(submenu_name == NULL))
 		submenu_name = g_intern_static_string("submenu");
+	if (G_UNLIKELY(accel_name == NULL))
+		accel_name = g_intern_static_string("accel");
 
 	name = g_intern_string(property);
 
@@ -1097,6 +1106,8 @@ void unity_gtk_menu_shell_handle_item_notify(UnityGtkMenuShell *shell, UnityGtkM
 		unity_gtk_menu_shell_handle_item_use_underline(shell, item);
 	else if (name == accel_path_name)
 		unity_gtk_menu_shell_handle_item_accel_path(shell, item);
+	else if (name == accel_name)
+		unity_gtk_menu_shell_handle_item_accel(shell, item);
 	else if (name == active_name)
 		unity_gtk_menu_shell_handle_item_active(shell, item);
 	else if (name == parent_name)
