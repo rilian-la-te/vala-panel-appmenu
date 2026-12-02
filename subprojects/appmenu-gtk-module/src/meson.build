@@ -7,16 +7,22 @@ module_sources = files(
     'hijack.h',
     'support.c',
     'support.h',
-    'blacklist.c',
-    'blacklist.h',
     'platform.c',
     'platform.h',
+)
+
+config_sources = files(
+    'blacklist.c',
+    'blacklist.h',
     'settings.c',
     'settings.h',
 )
+module_sources += config_sources
 
 conf_data = configuration_data()
 conf_data.set('PROJECT_NAME', meson.project_name())
+conf_data.set('APPMENU_PREFIX', prefix)
+conf_data.set('APPMENU_LIBDIR', get_option('libdir'))
 appmenu_config_h = configure_file(
     input: 'consts.h.in',
     output: 'consts.h',
@@ -45,3 +51,11 @@ endif
 if build_gtk3
     subdir('gtk-3.0')
 endif
+
+
+loader_mod = shared_module(
+    'appmenu-loader', files('loader.c'), config_sources,
+    dependencies: giounix,
+    include_directories: appmenu_inc,
+    install: false,
+)
