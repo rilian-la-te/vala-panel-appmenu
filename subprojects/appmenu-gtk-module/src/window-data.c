@@ -22,8 +22,8 @@
  *          Lester Carballo Perez <lestcape@gmail.com>
  */
 
-#include "datastructs.h"
-#include "datastructs-private.h"
+#include "window-data.h"
+#include "window-data-priv.h"
 #include "platform.h"
 
 G_GNUC_INTERNAL G_DEFINE_QUARK(window_data, window_data);

@@ -9,9 +9,9 @@ module_sources = files(
 )
 
 common_gtk_sources = files(
-    'datastructs.c',
-    'datastructs.h',
-    'datastructs-private.h',
+    'window-data.c',
+    'window-data.h',
+    'window-data-priv.h',
     'platform.c',
     'platform.h',
 )
