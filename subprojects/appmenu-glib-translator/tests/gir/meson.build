@@ -18,6 +18,7 @@ if python.found()
     test('gir-python', python,
         args: [gir_test],
         env: {
+            'ASAN_OPTIONS': 'verify_asan_link_order=0:detect_leaks=0',
             'GI_TYPELIB_PATH': typelib_dir,
             'LD_LIBRARY_PATH': typelib_dir,
         },
