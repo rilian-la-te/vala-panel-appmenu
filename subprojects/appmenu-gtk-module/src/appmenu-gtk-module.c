@@ -28,6 +28,9 @@
 #include "hijack.h"
 #include "support.h"
 
+#include <appmenu-gtk-action-group.h>
+#include <appmenu-gtk-menu-shell.h>
+
 static void sync_gtk2_settings()
 {
 #if GTK_MAJOR_VERSION < 3
@@ -47,6 +50,14 @@ static void sync_gtk2_settings()
 		                         G_PARAM_READWRITE));
 	}
 #endif
+}
+
+extern bool is_true(const char *value);
+
+G_GNUC_INTERNAL void enable_debug()
+{
+	unity_gtk_menu_shell_set_debug(is_true(g_getenv("UNITY_GTK_MENU_SHELL_DEBUG")));
+	unity_gtk_action_group_set_debug(is_true(g_getenv("UNITY_GTK_ACTION_GROUP_DEBUG")));
 }
 
 const gchar *g_module_check_init(GModule *module)

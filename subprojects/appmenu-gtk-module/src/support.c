@@ -25,16 +25,13 @@
 #include <gdk/gdk.h>
 #include <gtk/gtk.h>
 
-#include <appmenu-gtk-action-group.h>
-#include <appmenu-gtk-menu-shell.h>
-
 #include "blacklist.h"
 #include "consts.h"
 #include "support.h"
 #include "platform.h"
 #include "settings.h"
 
-static bool is_true(const char *value)
+G_GNUC_INTERNAL bool is_true(const char *value)
 {
 	return value != NULL && value[0] != '\0' && g_ascii_strcasecmp(value, "0") != 0 &&
 	       g_ascii_strcasecmp(value, "no") != 0 && g_ascii_strcasecmp(value, "off") != 0 &&
@@ -53,12 +50,6 @@ G_GNUC_INTERNAL bool gtk_module_should_run()
 	should_run = is_program_supported && is_platform_supported && run_once;
 	run_once   = !(is_program_supported && is_platform_supported);
 	return should_run;
-}
-
-G_GNUC_INTERNAL void enable_debug()
-{
-	unity_gtk_menu_shell_set_debug(is_true(g_getenv("UNITY_GTK_MENU_SHELL_DEBUG")));
-	unity_gtk_action_group_set_debug(is_true(g_getenv("UNITY_GTK_ACTION_GROUP_DEBUG")));
 }
 
 G_GNUC_INTERNAL bool gtk_widget_shell_shows_menubar(GtkWidget *widget)
