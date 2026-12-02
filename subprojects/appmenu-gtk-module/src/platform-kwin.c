@@ -6,6 +6,7 @@
 #include "org.kde.appmenu-client-protocol.h"
 #include "platform.h"
 
+#include <appmenu-gtk-action-group.h>
 #include <exporter.h>
 #include <gdk/gdkwayland.h>
 #include <wayland-client.h>
@@ -111,7 +112,7 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 	gdk_win     = gtk_widget_get_window(GTK_WIDGET(window));
 	application = gtk_window_get_application(window);
 
-	window_data->action_group = unity_gtk_action_group_new(G_ACTION_GROUP(NULL));
+	window_data->action_group = G_ACTION_GROUP(unity_gtk_action_group_new(G_ACTION_GROUP(NULL)));
 	GMenuModel *old_menu_model = NULL;
 
 	if (GTK_IS_APPLICATION(application))

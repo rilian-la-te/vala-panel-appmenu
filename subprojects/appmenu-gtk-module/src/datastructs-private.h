@@ -25,7 +25,6 @@
 #ifndef DATASTRUCTSPRIVATE_H
 #define DATASTRUCTSPRIVATE_H
 
-#include <appmenu-gtk-action-group.h>
 #include <gtk/gtk.h>
 
 struct _WindowData
@@ -36,14 +35,8 @@ struct _WindowData
 	guint menu_model_export_id;
 	GSList *menus;
 	GMenuModel *old_model;
-	UnityGtkActionGroup *action_group;
+	GActionGroup *action_group;
 	guint action_group_export_id;
 	GObject* exporter; /* opaque object using to export as DBusMenu */
 };
-
-struct _MenuShellData
-{
-	GtkWindow *window;
-};
-
 #endif // DATASTRUCTSPRIVATE_H

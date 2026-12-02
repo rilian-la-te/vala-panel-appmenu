@@ -28,6 +28,7 @@
 
 #include "consts.h"
 #include "datastructs.h"
+#include "menu-shell-data.h"
 #include "hijack.h"
 #include "platform.h"
 #include "support.h"
