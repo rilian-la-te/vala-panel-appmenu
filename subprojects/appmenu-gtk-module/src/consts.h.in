@@ -28,9 +28,13 @@
 #define APPMENU_CONFIG_DIR "@PROJECT_NAME@"
 #define APPMENU_DEFAULT_CONFIG "default.conf"
 #define APPMENU_CORE_CONFIG "Core"
+#define APPMENU_PREFIX "@APPMENU_PREFIX@"
+#define APPMENU_LIBDIR "@APPMENU_LIBDIR@"
 #define BLACKLIST_KEY "blacklist"
 #define SHELL_OVERRIDE_KEY "shell-override"
 #define BACKENDS_ALLOWED "backends-allowed"
+#define APPMENU_LOADER_CONFIG "Loader"
+#define APPMENU_LOADER_BACKEND_SUBPATH "backend-subpath"
 
 #define _GTK_UNIQUE_BUS_NAME "_GTK_UNIQUE_BUS_NAME"
 #define _UNITY_OBJECT_PATH "_UNITY_OBJECT_PATH"
