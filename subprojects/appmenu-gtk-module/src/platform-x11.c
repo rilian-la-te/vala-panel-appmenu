@@ -4,6 +4,7 @@
 #include "datastructs.h"
 #include "platform.h"
 
+#include <appmenu-gtk-action-group.h>
 #include <gdk/gdkx.h>
 
 #if GTK_MAJOR_VERSION < 3
@@ -151,7 +152,7 @@ static WindowData *establish_window_data_x11(GtkWindow *window)
 	window_data               = window_data_new();
 	window_data->window_id    = window_id++;
 	window_data->menu_model   = g_menu_new();
-	window_data->action_group = unity_gtk_action_group_new(G_ACTION_GROUP(old_action_group));
+	window_data->action_group = G_ACTION_GROUP(unity_gtk_action_group_new(G_ACTION_GROUP(old_action_group)));
 
 	if (old_menu_model != NULL)
 	{

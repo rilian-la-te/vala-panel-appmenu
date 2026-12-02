@@ -6,6 +6,7 @@
 #include "gtk-shell-client-protocol.h"
 #include "platform.h"
 
+#include <appmenu-gtk-action-group.h>
 #include <gdk/gdkwayland.h>
 #include <wayland-client.h>
 
@@ -43,7 +44,7 @@ static WindowData *establish_window_data_gtk_shell(GtkWindow *window)
 	gdk_win         = gtk_widget_get_window(GTK_WIDGET(window));
 	application     = gtk_window_get_application(window);
 
-	window_data->action_group = unity_gtk_action_group_new(NULL);
+	window_data->action_group = G_ACTION_GROUP(unity_gtk_action_group_new(NULL));
 
 	if (GTK_IS_APPLICATION(application))
 	{

@@ -1,12 +1,17 @@
 module_sources = files(
     'appmenu-gtk-module.c',
-    'datastructs.c',
-    'datastructs.h',
-    'datastructs-private.h',
+    'menu-shell-data.c',
+    'menu-shell-data.h',
     'hijack.c',
     'hijack.h',
     'support.c',
     'support.h',
+)
+
+common_gtk_sources = files(
+    'datastructs.c',
+    'datastructs.h',
+    'datastructs-private.h',
     'platform.c',
     'platform.h',
 )
@@ -18,6 +23,7 @@ config_sources = files(
     'settings.h',
 )
 module_sources += config_sources
+module_sources += common_gtk_sources
 
 conf_data = configuration_data()
 conf_data.set('PROJECT_NAME', meson.project_name())
