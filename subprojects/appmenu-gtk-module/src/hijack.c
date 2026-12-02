@@ -27,7 +27,7 @@
 #include <glib.h>
 
 #include "consts.h"
-#include "datastructs.h"
+#include "window-data.h"
 #include "menu-shell-data.h"
 #include "hijack.h"
 #include "platform.h"

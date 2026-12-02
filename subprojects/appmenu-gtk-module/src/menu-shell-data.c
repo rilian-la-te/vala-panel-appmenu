@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 
-#include "datastructs.h"
-#include "datastructs-private.h"
+#include "window-data.h"
+#include "window-data-priv.h"
 #include "menu-shell-data.h"
 
 #include <appmenu-gtk-menu-shell.h>

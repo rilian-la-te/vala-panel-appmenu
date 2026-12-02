@@ -36,7 +36,7 @@ typedef struct _ModuleBackend {
     WindowData* (*establish_window_data)(GtkWindow *window);
 } ModuleBackend;
 
-#include "datastructs.h"
+#include "window-data.h"
 
 G_GNUC_INTERNAL WindowData *backend_get_window_data(GtkWindow *window);
 G_GNUC_INTERNAL bool gtk_module_has_backend();

@@ -24,8 +24,8 @@
 
 #include "platform.h"
 #include "consts.h"
-#include "datastructs-private.h"
-#include "datastructs.h"
+#include "window-data-priv.h"
+#include "window-data.h"
 #include "settings.h"
 
 extern const ModuleBackend x11_platform __attribute__((weak));

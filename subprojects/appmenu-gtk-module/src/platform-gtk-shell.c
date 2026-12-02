@@ -1,8 +1,8 @@
 
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 #include "consts.h"
-#include "datastructs-private.h"
-#include "datastructs.h"
+#include "window-data-priv.h"
+#include "window-data.h"
 #include "gtk-shell-client-protocol.h"
 #include "platform.h"
 
