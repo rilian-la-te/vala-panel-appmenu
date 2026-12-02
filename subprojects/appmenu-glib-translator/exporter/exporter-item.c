@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+#include <stdbool.h>
+
 #include "exporter-item.h"
 #include "dbusmenu-interface.h"
 #include "definitions.h"
@@ -80,66 +82,56 @@ G_GNUC_INTERNAL GVariant *dbus_menu_exporter_item_shortcut_from_accel(const char
 	if (!accel || !*accel)
 		return NULL;
 
-	GPtrArray *parts = g_ptr_array_new_with_free_func(g_free);
-	const char *p    = accel;
+	static const struct {
+		const char *prefix;
+		size_t len;
+		const char *dbus_name;
+	} mods[] = {
+		{ DBUS_MENUMODEL_SHORTCUT_CONTROL, sizeof(DBUS_MENUMODEL_SHORTCUT_CONTROL) - 1, DBUS_MENU_SHORTCUT_CONTROL },
+		{ DBUS_MENUMODEL_SHORTCUT_PRIMARY, sizeof(DBUS_MENUMODEL_SHORTCUT_PRIMARY) - 1, DBUS_MENU_SHORTCUT_CONTROL },
+		{ DBUS_MENUMODEL_SHORTCUT_ALT,     sizeof(DBUS_MENUMODEL_SHORTCUT_ALT) - 1,     DBUS_MENU_SHORTCUT_ALT },
+		{ DBUS_MENUMODEL_SHORTCUT_SHIFT,   sizeof(DBUS_MENUMODEL_SHORTCUT_SHIFT) - 1,   DBUS_MENU_SHORTCUT_SHIFT },
+		{ DBUS_MENUMODEL_SHORTCUT_SUPER,   sizeof(DBUS_MENUMODEL_SHORTCUT_SUPER) - 1,   DBUS_MENU_SHORTCUT_SUPER },
+	};
 
-	while (*p)
+	GVariantBuilder inner;
+	g_variant_builder_init(&inner, G_VARIANT_TYPE("as"));
+
+	const char *p = accel;
+	while (*p == '<')
 	{
-		if (*p == '<')
+		bool matched = false;
+		for (size_t i = 0; i < G_N_ELEMENTS(mods); i++)
 		{
-			const char *end = strchr(p + 1, '>');
-			if (!end)
-				goto fail;
-
-			g_autofree char *mod = g_strndup(p + 1, end - p - 1);
-			const char *dbus_mod = NULL;
-
-			if (g_ascii_strcasecmp(mod, DBUS_MENU_SHORTCUT_CONTROL) == 0)
-				dbus_mod = DBUS_MENU_SHORTCUT_CONTROL;
-			else if (g_ascii_strcasecmp(mod, DBUS_MENU_SHORTCUT_ALT) == 0)
-				dbus_mod = DBUS_MENU_SHORTCUT_ALT;
-			else if (g_ascii_strcasecmp(mod, DBUS_MENU_SHORTCUT_SHIFT) == 0)
-				dbus_mod = DBUS_MENU_SHORTCUT_SHIFT;
-			else if (g_ascii_strcasecmp(mod, DBUS_MENU_SHORTCUT_SUPER) == 0)
-				dbus_mod = DBUS_MENU_SHORTCUT_SUPER;
-			else
-				goto fail;
-
-			g_ptr_array_add(parts, g_strdup(dbus_mod));
-			p = end + 1;
+			if (g_ascii_strncasecmp(p, mods[i].prefix, mods[i].len) == 0)
+			{
+				g_variant_builder_add(&inner, "s", mods[i].dbus_name);
+				p += mods[i].len;
+				matched = true;
+				break;
+			}
 		}
-		else if (*p == ' ')
+
+		if (!matched)
 		{
-			p++;
-		}
-		else
-		{
-			const char *end = p;
-			while (*end && *end != '<' && *end != ' ')
-				end++;
-			if (end == p)
-				goto fail;
-			g_ptr_array_add(parts, g_strndup(p, end - p));
-			p = end;
+			g_variant_builder_clear(&inner);
+			return NULL;
 		}
 	}
 
-	if (parts->len == 0)
-		goto fail;
+	if (*p == '\0' || strchr(p, ' ') != NULL)
+	{
+		g_variant_builder_clear(&inner);
+		return NULL;
+	}
 
-	GVariantBuilder outer, inner;
+	g_variant_builder_add(&inner, "s", p);
+
+	GVariantBuilder outer;
 	g_variant_builder_init(&outer, G_VARIANT_TYPE("aas"));
-	g_variant_builder_init(&inner, G_VARIANT_TYPE("as"));
-	for (guint i = 0; i < parts->len; i++)
-		g_variant_builder_add(&inner, "s", (const char *)g_ptr_array_index(parts, i));
 	g_variant_builder_add_value(&outer, g_variant_builder_end(&inner));
 
-	g_ptr_array_unref(parts);
 	return g_variant_builder_end(&outer);
-
-fail:
-	g_ptr_array_unref(parts);
-	return NULL;
 }
 
 G_GNUC_INTERNAL GVariant *dbus_menu_exporter_item_get_variant_for_prop(DBusMenuExporterItem *self,

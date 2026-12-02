@@ -86,6 +86,7 @@ typedef enum _DBusMenuRole
 #define DBUS_MENUMODEL_SHORTCUT_CONTROL "<Control>"
 #define DBUS_MENUMODEL_SHORTCUT_ALT "<Alt>"
 #define DBUS_MENUMODEL_SHORTCUT_SUPER "<Super>"
+#define DBUS_MENUMODEL_SHORTCUT_PRIMARY "<Primary>"
 
 #define DBUS_MENU_DISABLED_ACTION "ls.disabled"
 #define DBUS_MENU_DISABLED_SUBMENU "disabled-submenu"
