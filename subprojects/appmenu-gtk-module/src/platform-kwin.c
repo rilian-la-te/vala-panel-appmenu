@@ -69,8 +69,8 @@ static gboolean on_window_map_event(GtkWidget *w, GdkEvent *ev, GObject *exporte
 {
 	struct org_kde_kwin_appmenu_manager *manager = get_kwin_manager();
 	struct wl_surface *wl_surface = gdk_wayland_window_get_wl_surface(gtk_widget_get_window(w));
-	char *bus                     = NULL;
-	char *path                    = NULL;
+	g_autofree char *bus          = NULL;
+	g_autofree char *path         = NULL;
 	g_object_get(exporter, "bus-name", &bus, "object-path", &path, NULL);
 
 	if (manager != NULL && wl_surface != NULL)
@@ -83,8 +83,6 @@ static gboolean on_window_map_event(GtkWidget *w, GdkEvent *ev, GObject *exporte
 		                        fresh,
 		                        (GDestroyNotify)org_kde_kwin_appmenu_release);
 	}
-	g_free(bus);
-	g_free(path);
 	return FALSE;
 }
 
