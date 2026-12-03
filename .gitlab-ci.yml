@@ -35,7 +35,7 @@ build-gtk-module-main:
     GDK_BACKEND: "wayland"
     NO_AT_BRIDGE: "1"
   script:
-   - apk add --no-cache gtk+3.0-dev gtk+2.0-dev wayland-protocols wayland-dev gobject-introspection-dev vala weston mutter dbus py3-gobject3
+   - apk add --no-cache gtk+3.0-dev gtk+2.0-dev wayland-protocols wayland-dev gobject-introspection-dev vala weston mutter dbus py3-gobject3 gtk4.0-dev
    - export VERSION=$(git describe --abbrev=0)
    - mkdir -p -m 700 $XDG_RUNTIME_DIR
    - mkdir -p subprojects/appmenu-gtk-module/subprojects
