@@ -93,10 +93,6 @@ static WindowData *establish_window_data_gtk_shell(GtkWindow *window)
 	g_free(menubar_object_path);
 	g_free(application_id);
 	g_free(application_object_path);
-	g_object_set_qdata_full(G_OBJECT(window),
-	                        window_data_quark(),
-	                        window_data,
-	                        window_data_free);
 	return window_data;
 }
 
