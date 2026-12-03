@@ -19,10 +19,9 @@ extern bool wl_has(const char *interface);
 static WindowData *establish_window_data_gtk_shell(GtkWindow *window)
 {
 	static guint window_id;
-	GDBusActionGroup *old_action_group = NULL;
 	GtkApplication *application;
 	GApplication *gApp;
-	GDBusConnection *connection;
+	g_autoptr(GDBusConnection) connection = NULL;
 	WindowData *window_data;
 
 	char *unique_bus_name;
@@ -44,7 +43,7 @@ static WindowData *establish_window_data_gtk_shell(GtkWindow *window)
 	gdk_win         = gtk_widget_get_window(GTK_WIDGET(window));
 	application     = gtk_window_get_application(window);
 
-	window_data->action_group = unity_gtk_action_group_new(G_ACTION_GROUP(old_action_group));
+	window_data->action_group = unity_gtk_action_group_new(NULL);
 
 	if (GTK_IS_APPLICATION(application))
 	{
@@ -104,13 +103,13 @@ static bool is_applicable(GtkWindow *window)
 		return false;
 	if (!GDK_IS_WAYLAND_WINDOW(gdk_win))
 		return false;
-	return wl_has(gtk_surface1_interface.name);
+	return wl_has(gtk_shell1_interface.name);
 }
 
 static bool is_runnable()
 {
 	bool wl                        = GDK_IS_WAYLAND_DISPLAY(gdk_display_get_default());
-	return wl && wl_has(gtk_surface1_interface.name);
+	return wl && wl_has(gtk_shell1_interface.name);
 }
 
 const ModuleBackend gtk_shell_platform = {
