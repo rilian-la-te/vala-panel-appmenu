@@ -118,5 +118,4 @@ const ModuleBackend gtk_shell_platform = {
 	.is_runnable            = is_runnable,
 	.establish_window_data  = establish_window_data_gtk_shell,
 	.is_applicable          = is_applicable,
-	.before_realize_allowed = true,
 };

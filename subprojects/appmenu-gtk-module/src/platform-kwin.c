@@ -204,5 +204,4 @@ const ModuleBackend kwin_platform = {
 	.is_runnable            = is_runnable,
 	.establish_window_data  = establish_window_data_kwin,
 	.is_applicable          = is_applicable,
-	.before_realize_allowed = false,
 };

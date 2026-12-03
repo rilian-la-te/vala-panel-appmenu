@@ -34,12 +34,11 @@ typedef struct _ModuleBackend {
     bool (*is_runnable)();
     bool (*is_applicable)(GtkWindow* window);
     WindowData* (*establish_window_data)(GtkWindow *window);
-    bool before_realize_allowed;
 } ModuleBackend;
 
 #include "datastructs.h"
 
-G_GNUC_INTERNAL WindowData *backend_get_window_data(GtkWindow *window, bool before);
+G_GNUC_INTERNAL WindowData *backend_get_window_data(GtkWindow *window);
 G_GNUC_INTERNAL bool gtk_module_has_backend();
 
 #endif // PLATFORM_H

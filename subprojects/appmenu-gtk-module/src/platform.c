@@ -59,12 +59,12 @@ static bool is_backend_allowed(const ModuleBackend* backend) {
 	return g_strv_contains((const gchar * const*)backends_allowed, backend->name);
 }
 
-static WindowData* applicable_backends_establish_window_data(GtkWindow *window, bool before) {	
+static WindowData* applicable_backends_establish_window_data(GtkWindow *window) {	
 	for(int i = 0; i < G_N_ELEMENTS(backends); i++) {
 		const ModuleBackend* b = backends[i];
 		if (!b)
 			continue;
-		if(b->is_applicable(window) && (!before || (b->before_realize_allowed == before))) {
+		if(b->is_applicable(window)) {
 			return b->establish_window_data(window);
 		}
 	}
@@ -83,7 +83,7 @@ G_GNUC_INTERNAL bool gtk_module_has_backend() {
 	return false;
 }
 
-G_GNUC_INTERNAL WindowData *backend_get_window_data(GtkWindow *window, bool before)
+G_GNUC_INTERNAL WindowData *backend_get_window_data(GtkWindow *window)
 {
 	WindowData *window_data;
 
@@ -92,7 +92,7 @@ G_GNUC_INTERNAL WindowData *backend_get_window_data(GtkWindow *window, bool befo
 	window_data = g_object_get_qdata(G_OBJECT(window), window_data_quark());
 
 	if(!window_data) {
-		window_data = applicable_backends_establish_window_data(window, before);
+		window_data = applicable_backends_establish_window_data(window);
 
 	    g_object_set_qdata_full(G_OBJECT(window),
                             window_data_quark(),

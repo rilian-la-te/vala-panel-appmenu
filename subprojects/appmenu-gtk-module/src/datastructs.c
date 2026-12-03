@@ -146,7 +146,7 @@ G_GNUC_INTERNAL MenuShellData *gtk_menu_shell_get_menu_shell_data(GtkMenuShell *
 	return menu_shell_data;
 }
 
-G_GNUC_INTERNAL WindowData *gtk_window_get_window_data(GtkWindow *window, bool before)
+G_GNUC_INTERNAL WindowData *gtk_window_get_window_data(GtkWindow *window)
 {
 	g_return_val_if_fail(GTK_IS_WINDOW(window), NULL);
 	GdkWindow* gdk_win = gtk_widget_get_window((GtkWidget*)window);
@@ -154,7 +154,7 @@ G_GNUC_INTERNAL WindowData *gtk_window_get_window_data(GtkWindow *window, bool b
 	if(!gdk_win)
 		g_info("There is no GdkWindow for requested GtkWindow. It is likely caused by Wayland first attempt.");
 
-	return backend_get_window_data(window, before);
+	return backend_get_window_data(window);
 }
 
 G_GNUC_INTERNAL void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkMenuShell *menu_shell)
@@ -169,7 +169,7 @@ G_GNUC_INTERNAL void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkMenu
 
 	g_warn_if_fail(window == menu_shell_data->window);
 
-	window_data = gtk_window_get_window_data(menu_shell_data->window, false);
+	window_data = gtk_window_get_window_data(menu_shell_data->window);
 
 	if (window_data != NULL)
 	{
@@ -215,7 +215,7 @@ G_GNUC_INTERNAL void gtk_window_connect_menu_shell(GtkWindow *window, GtkMenuShe
 		if (menu_shell_data->window != NULL)
 			gtk_window_disconnect_menu_shell(menu_shell_data->window, menu_shell);
 
-		window_data = gtk_window_get_window_data(window, false);
+		window_data = gtk_window_get_window_data(window);
 
 		if (window_data != NULL)
 		{

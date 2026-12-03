@@ -79,14 +79,6 @@ static void hijacked_window_realize(GtkWidget *widget)
 	if (visual && (hint == GDK_WINDOW_TYPE_HINT_DND))
 		gtk_widget_set_visual(widget, visual);
 
-// In Wayland the DBUS Menu need to be register before realize the window.
-	if (display != NULL && is_hint_viable
-#if GTK_MAJOR_VERSION == 3
-	    && (!GTK_IS_APPLICATION_WINDOW(GTK_WINDOW(widget)))
-#endif
-	)
-		gtk_window_get_window_data(GTK_WINDOW(widget), true);
-
 	if (pre_hijacked_window_realize != NULL)
 		pre_hijacked_window_realize(widget);
 
@@ -96,7 +88,7 @@ static void hijacked_window_realize(GtkWidget *widget)
 		display != NULL
 #endif
 	)
-		gtk_window_get_window_data((GtkWindow *)widget, false);
+		gtk_window_get_window_data((GtkWindow *)widget);
 }
 
 static void hijacked_window_unrealize(GtkWidget *widget)
@@ -116,14 +108,11 @@ static void hijacked_application_window_realize(GtkWidget *widget)
 	g_return_if_fail(GTK_IS_APPLICATION_WINDOW(widget));
 	GdkDisplay *display = gdk_display_get_default();
 
-	if (display != NULL)
-		gtk_window_get_window_data(GTK_WINDOW(widget), true);
-
 	if (pre_hijacked_application_window_realize != NULL)
 		pre_hijacked_application_window_realize(widget);
 
 	if (display != NULL)
-		gtk_window_get_window_data((GtkWindow *)widget, false);
+		gtk_window_get_window_data((GtkWindow *)widget);
 }
 #endif
 
