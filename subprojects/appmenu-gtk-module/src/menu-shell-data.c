@@ -71,7 +71,7 @@ G_GNUC_INTERNAL void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkMenu
 
 	g_warn_if_fail(window == menu_shell_data->window);
 
-	window_data = gtk_window_get_window_data(menu_shell_data->window, false);
+	window_data = gtk_window_get_window_data(menu_shell_data->window);
 
 	if (window_data != NULL)
 	{
@@ -117,7 +117,7 @@ G_GNUC_INTERNAL void gtk_window_connect_menu_shell(GtkWindow *window, GtkMenuShe
 		if (menu_shell_data->window != NULL)
 			gtk_window_disconnect_menu_shell(menu_shell_data->window, menu_shell);
 
-		window_data = gtk_window_get_window_data(window, false);
+		window_data = gtk_window_get_window_data(window);
 
 		if (window_data != NULL)
 		{
