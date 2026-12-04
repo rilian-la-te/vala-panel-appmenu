@@ -25,7 +25,8 @@
 #include <gmodule.h>
 #include <gtk/gtk.h>
 
-#include "hijack.h"
+#include "hijack-menu.h"
+#include "hijack-window.h"
 #include "support.h"
 
 #include <appmenu-gtk-action-group.h>
@@ -73,7 +74,8 @@ void gtk_module_init(void)
 		sync_gtk2_settings();
 		watch_registrar_dbus();
 		enable_debug();
-		store_pre_hijacked();
+		store_pre_hijacked_window();
+		store_pre_hijacked_menu_bar();
 		hijack_menu_bar_class_vtable(GTK_TYPE_MENU_BAR);
 	}
 }
