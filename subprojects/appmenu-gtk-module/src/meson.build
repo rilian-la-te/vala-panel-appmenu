@@ -1,7 +1,5 @@
 module_sources = files(
     'appmenu-gtk-module.c',
-    'menu-shell-data.c',
-    'menu-shell-data.h',
     'hijack-menu.c',
     'hijack-menu.h',
 )
@@ -9,6 +7,8 @@ module_sources = files(
 common_gtk_sources = files(
     'hijack-window.c',
     'hijack-window.h',
+    'menu-shell-data.c',
+    'menu-shell-data.h',
     'window-data.c',
     'window-data.h',
     'window-data-priv.h',
