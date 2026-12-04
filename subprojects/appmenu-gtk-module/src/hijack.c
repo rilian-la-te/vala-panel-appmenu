@@ -82,12 +82,7 @@ static void hijacked_window_realize(GtkWidget *widget)
 	if (pre_hijacked_window_realize != NULL)
 		pre_hijacked_window_realize(widget);
 
-	if (is_hint_viable
-#if GTK_MAJOR_VERSION == 3
-		 && !GTK_IS_APPLICATION_WINDOW((GtkWindow *)widget) &&
-		display != NULL
-#endif
-	)
+	if (is_hint_viable && display)
 		gtk_window_get_window_data((GtkWindow *)widget);
 }
 
