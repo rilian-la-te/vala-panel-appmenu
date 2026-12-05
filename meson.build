@@ -41,9 +41,6 @@ glib_ver = '>=2.52.0'
 giounix = dependency('gio-unix-2.0', version: glib_ver)
 importer_dep = dependency('appmenu-glib-translator', version: '>=26.12', fallback : ['appmenu-glib-translator', 'translator_dep'])
 
-gtk_ver = '>=3.22.0'
-gtk = dependency('gtk+-3.0', version: gtk_ver)
-
 backend_opt = get_option('wm_backend')
 backend_x11 =  'x11' in backend_opt
 backend_wayfire = 'wayfire' in backend_opt
@@ -76,6 +73,10 @@ xc = dependency('libxfconf-0', required: get_option('xfce'), disabler : true)
 xp = xc.found() ? xp : disabler()
 
 bp = dependency(['budgie-3.0', 'budgie-2.0', 'budgie-1.0'], required: get_option('budgie'), disabler : true)
+
+gtk_ver = '>=3.22.0'
+gtk = dependency('gtk+-3.0', version: gtk_ver, required: xp.found() or vp.found() or mp.found() or bp.found())
+
 appmenu_dep = dependency('vala-panel-appmenu-glib', required: get_option('system-lib'))
 
 
