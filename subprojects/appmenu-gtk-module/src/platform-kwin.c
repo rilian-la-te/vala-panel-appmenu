@@ -65,7 +65,7 @@ static struct org_kde_kwin_appmenu_manager *get_kwin_manager(void)
 	return kwin_manager;
 }
 
-static gboolean on_window_map_event(GtkWidget *w, GdkEvent *ev, GObject *exporter)
+static void on_window_map(GtkWidget *w, GObject *exporter)
 {
 	struct org_kde_kwin_appmenu_manager *manager = get_kwin_manager();
 	struct wl_surface *wl_surface = gdk_wayland_window_get_wl_surface(gtk_widget_get_window(w));
@@ -83,7 +83,6 @@ static gboolean on_window_map_event(GtkWidget *w, GdkEvent *ev, GObject *exporte
 		                        fresh,
 		                        (GDestroyNotify)org_kde_kwin_appmenu_release);
 	}
-	return FALSE;
 }
 
 static WindowData *establish_window_data_kwin(GtkWindow *window)
@@ -171,10 +170,10 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 		                        appmenu,
 		                        (GDestroyNotify)org_kde_kwin_appmenu_release);
 		g_signal_connect_object(window,
-		                        "map-event",
-		                        G_CALLBACK(on_window_map_event),
+		                        "map",
+		                        G_CALLBACK(on_window_map),
 		                        window_data->exporter,
-		                        0);
+		                        G_CONNECT_AFTER);
 	}
 
 	g_free(unique_bus_name);
