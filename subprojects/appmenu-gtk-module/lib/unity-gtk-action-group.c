@@ -36,6 +36,22 @@
 
 static void unity_gtk_action_group_action_group_init(GActionGroupInterface *iface);
 
+/**
+ * UnityGtkActionGroup:
+ *
+ * Opaque action group collector for
+ * [UnityGtkMenuShell](class.MenuShell.html).
+ */
+struct _UnityGtkActionGroup
+{
+	GObject parent_instance;
+
+	/*< private >*/
+	GActionGroup *old_group;
+	GHashTable *actions_by_name;
+	GHashTable *names_by_radio_menu_item;
+};
+
 G_DEFINE_TYPE_WITH_CODE(UnityGtkActionGroup, unity_gtk_action_group, G_TYPE_OBJECT,
                         G_IMPLEMENT_INTERFACE(G_TYPE_ACTION_GROUP,
                                               unity_gtk_action_group_action_group_init));

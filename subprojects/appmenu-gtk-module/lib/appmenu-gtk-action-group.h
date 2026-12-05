@@ -33,22 +33,6 @@ G_END_DECLS
 
 G_BEGIN_DECLS
 
-/**
- * UnityGtkActionGroup:
- *
- * Opaque action group collector for
- * [UnityGtkMenuShell](class.MenuShell.html).
- */
-struct _UnityGtkActionGroup
-{
-	GObject parent_instance;
-
-	/*< private >*/
-	GActionGroup *old_group;
-	GHashTable *actions_by_name;
-	GHashTable *names_by_radio_menu_item;
-};
-
 UnityGtkActionGroup *unity_gtk_action_group_new(GActionGroup *old_group);
 
 void unity_gtk_action_group_connect_shell(UnityGtkActionGroup *group, UnityGtkMenuShell *shell);
