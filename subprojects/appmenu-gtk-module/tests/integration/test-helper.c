@@ -92,8 +92,15 @@ static void force_load(GMenuModel *m)
 
 void pump_events(void)
 {
+#if GTK_MAJOR_VERSION == 4
+	guint spin = 0;
+
+	while (g_main_context_pending(NULL) && spin++ < 1000)
+		g_main_context_iteration(NULL, FALSE);
+#else
 	while (gtk_events_pending())
 		gtk_main_iteration();
+#endif
 }
 
 void settle(guint ms)
@@ -293,16 +300,27 @@ void e2e_setup(E2E *e)
 	memset(e, 0, sizeof(*e));
 	build_menu(e);
 
+#if GTK_MAJOR_VERSION == 4
+	e->menubar = g_object_ref_sink(gtk_popover_menu_new_from_model(e->source));
+#else
 	e->menubar = gtk_menu_bar_new();
+#endif
 	gtk_widget_insert_action_group(e->menubar, "app", G_ACTION_GROUP(e->actions));
+#if GTK_MAJOR_VERSION == 3
 	gtk_menu_shell_bind_model(GTK_MENU_SHELL(e->menubar), e->source, NULL, TRUE);
+#endif
 
+#if GTK_MAJOR_VERSION == 4
+	e->unity_actions = unity_gtk_action_group_new(e->menubar);
+	e->shell = unity_gtk_menu_shell_new(e->unity_actions, e->source);
+#else
 	unity_gtk_menu_shell_set_debug(TRUE);
 	unity_gtk_action_group_set_debug(TRUE);
 
 	e->shell         = unity_gtk_menu_shell_new(GTK_MENU_SHELL(e->menubar));
 	e->unity_actions = unity_gtk_action_group_new(NULL);
 	unity_gtk_action_group_connect_shell(e->unity_actions, e->shell);
+#endif
 	settle(80);
 
 	gchar *bus_name =
@@ -348,7 +366,11 @@ void e2e_teardown(E2E *e)
 	if (e->shell)
 		g_object_unref(e->shell);
 	if (e->menubar)
+#if GTK_MAJOR_VERSION == 4
+		g_object_unref(e->menubar);
+#else
 		gtk_widget_destroy(e->menubar);
+#endif
 	if (e->section2)
 		g_object_unref(e->section2);
 	if (e->section1)

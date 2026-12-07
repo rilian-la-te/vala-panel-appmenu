@@ -1,50 +1,77 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 
-#include "appmenu-gtk-parser.h"
-#include "comparator.h"
 #include <gtk/gtk.h>
+
+#if GTK_MAJOR_VERSION == 4
+#include "appmenu-gtk-action-group.h"
+#include "appmenu-gtk-menu-shell.h"
+#else
+#include "appmenu-gtk-parser.h"
+#endif
+#include "comparator.h"
 
 typedef struct {
 	GMenuModel         *source;
 	GtkWidget          *menubar;
-	UnityGtkMenuShell  *shell;
+#if GTK_MAJOR_VERSION == 4
+	UnityGtkActionGroup  *action_group;
+	GMenuModel                 *shell;
+#else
+	UnityGtkMenuShell   *shell;
 	UnityGtkActionGroup *action_group;
+#endif
 } Fixture;
 
 static void
 fixture_setup(Fixture *f, GMenuModel *source)
 {
 	f->source       = source;
+#if GTK_MAJOR_VERSION == 4
+	f->menubar      = g_object_ref_sink(gtk_popover_menu_new_from_model(source));
+	f->action_group = unity_gtk_action_group_new(f->menubar);
+	f->shell        = G_MENU_MODEL(unity_gtk_menu_shell_new(f->action_group, source));
+#else
 	f->menubar      = gtk_menu_bar_new();
 	gtk_menu_shell_bind_model(GTK_MENU_SHELL(f->menubar), source, NULL, TRUE);
 	f->shell        = unity_gtk_menu_shell_new(GTK_MENU_SHELL(f->menubar));
 	f->action_group = unity_gtk_action_group_new(NULL);
 	unity_gtk_action_group_connect_shell(f->action_group, f->shell);
+#endif
 }
 
 static void
 fixture_teardown(Fixture *f)
 {
+#if GTK_MAJOR_VERSION == 4
+	gtk_widget_unparent(f->menubar);
 	g_object_unref(f->shell);
 	g_object_unref(f->action_group);
+	g_object_unref(f->menubar);
+#else
+	g_object_unref(G_MENU_MODEL(f->shell));
+	g_object_unref(f->action_group);
 	gtk_widget_destroy(f->menubar);
+#endif
 	g_object_unref(f->source);
 }
 
 static void
 pump_events(void)
 {
+#if GTK_MAJOR_VERSION == 4
+	guint spin = 0;
+
+	while (g_main_context_pending(NULL) && spin++ < 1000)
+		g_main_context_iteration(NULL, FALSE);
+#else
 	while (gtk_events_pending())
 		gtk_main_iteration();
+#endif
 }
 
 static gboolean
 compare_and_check_actions(Fixture *f, GString *errors)
 {
-#ifdef NO_LAZY
-	(void)g_menu_model_get_n_items(G_MENU_MODEL(f->shell));
-#endif
-
 	gboolean ok = compare_models(f->source, G_MENU_MODEL(f->shell), errors, 0);
 
 	gboolean has_actions = FALSE;
@@ -192,10 +219,9 @@ test_submenu_action(void)
 	g_assert_true(ok);
 	g_string_set_size(errors, 0);
 
-	/* --- Simulate what GTK does when the submenu is about to open:
-	 * change submenu-action state to TRUE. The handler populates the
-	 * source submenu; the binding propagates the new items to the
-	 * GtkMenuShell; the parser picks them up. --- */
+	/* --- Simulate what GTK does when the submenu is about to open: change
+	 * the submenu-action state to TRUE. The handler loads the dynamic submenu
+	 * into the source, which both parsed models then mirror. --- */
 	g_action_group_change_action_state(G_ACTION_GROUP(app_actions),
 	                                   "load-recent",
 	                                   g_variant_new_boolean(TRUE));
@@ -284,7 +310,11 @@ main(int argc, char *argv[])
 {
 	g_test_init(&argc, &argv, NULL);
 
+#if GTK_MAJOR_VERSION == 4
+	if (!gtk_init_check())
+#else
 	if (!gtk_init_check(&argc, &argv))
+#endif
 	{
 		g_printerr("Skipping: no display available\n");
 		return 77; /* Meson: skipped */

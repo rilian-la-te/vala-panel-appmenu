@@ -14,7 +14,11 @@ int main(int argc, char *argv[])
 	g_setenv("GIO_USE_VOLUME_MONITOR", "unix", TRUE);
 	g_test_init(&argc, &argv, NULL);
 
+#if GTK_MAJOR_VERSION == 4
+	if (!gtk_init_check())
+#else
 	if (!gtk_init_check(&argc, &argv))
+#endif
 	{
 		g_printerr("Skipping: no display available\n");
 		return 77;

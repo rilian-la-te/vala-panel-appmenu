@@ -1,12 +1,18 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 #pragma once
 
-#include "appmenu-gtk-parser.h"
 #include "comparator.h"
 #include "exporter.h"
 #include "importer.h"
 
 #include <gtk/gtk.h>
+
+#if GTK_MAJOR_VERSION == 4
+#include "appmenu-gtk-action-group.h"
+#include "appmenu-gtk-menu-shell.h"
+#else
+#include "appmenu-gtk-parser.h"
+#endif
 
 typedef struct
 {

@@ -16,9 +16,13 @@ const char *test_path = "/e2e/importer/churn";
  * lazy tracker then subscribes to and walks every item under it. */
 static GtkWidget *attach_importer(E2E *e)
 {
+#if GTK_MAJOR_VERSION == 4
+	GtkWidget* menu = g_object_ref_sink(gtk_popover_menu_new_from_model(e->imported_model));
+#else
 	GtkWidget *menu = gtk_menu_new();
-	gtk_widget_insert_action_group(menu, "app", e->imported_actions);
 	gtk_menu_shell_bind_model(GTK_MENU_SHELL(menu), e->imported_model, NULL, FALSE);
+#endif
+	gtk_widget_insert_action_group(menu, "app", e->imported_actions);
 	return menu;
 }
 
@@ -30,7 +34,11 @@ static void detach_importer(E2E *e, GtkWidget *menu)
 	 * widget), and only THEN remove the action group. Removing the provider
 	 * before the openers close leaves each change_state() with a NULL route, so
 	 * nothing sinks its floating boolean and it leaks. */
+#if GTK_MAJOR_VERSION == 4
+	gtk_popover_menu_set_menu_model(GTK_POPOVER_MENU(menu), NULL);
+#else
 	gtk_menu_shell_bind_model(GTK_MENU_SHELL(menu), NULL, NULL, FALSE);
+#endif
 
 	if (e->imported_model)
 	{
@@ -44,7 +52,11 @@ static void detach_importer(E2E *e, GtkWidget *menu)
 	}
 
 	gtk_widget_insert_action_group(menu, "app", NULL);
+#if GTK_MAJOR_VERSION == 4
+	g_object_unref(menu);
+#else
 	gtk_widget_destroy(menu);
+#endif
 	pump_events();
 }
 
@@ -53,7 +65,11 @@ static void detach_importer(E2E *e, GtkWidget *menu)
 static void rebind_importer(E2E *e, GtkWidget *menu)
 {
 	load_imported(e); /* may swap e->imported_model if the root changed */
+#if GTK_MAJOR_VERSION == 4
+	gtk_popover_menu_set_menu_model(GTK_POPOVER_MENU(menu), e->imported_model);
+#else
 	gtk_menu_shell_bind_model(GTK_MENU_SHELL(menu), e->imported_model, NULL, FALSE);
+#endif
 	settle(80);
 }
 
