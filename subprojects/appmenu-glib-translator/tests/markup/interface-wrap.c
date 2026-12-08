@@ -99,7 +99,7 @@ static void expect_id(GMenuModel *model, int i, const char *want)
 	g_autofree char *got = NULL;
 	g_assert_true(g_menu_model_get_item_attribute(model,
 	                                              i,
-	                                              "x-translator-id",
+	                                              "id",
 	                                              "s",
 	                                              &got));
 	g_assert_cmpstr(got, ==, want);

@@ -5,7 +5,7 @@
 #include "comparator.h"
 #include "parser.h"
 
-#define DBUS_MENU_ATTRIBUTE_TRANSLATOR_ID "x-translator-id"
+#define DBUS_MENU_ATTRIBUTE_TRANSLATOR_ID "id"
 
 /* A GtkBuilder-style UI file where several elements declare id=. The handles must
  * end up on the items as DBUS_MENU_ATTRIBUTE_TRANSLATOR_ID, for ordinary items

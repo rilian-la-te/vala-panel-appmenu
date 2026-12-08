@@ -57,7 +57,7 @@
 #include <stdarg.h>
 #include <string.h>
 
-#define DBUS_MENU_ATTRIBUTE_TRANSLATOR_ID "x-translator-id"
+#define DBUS_MENU_ATTRIBUTE_TRANSLATOR_ID "id"
 
 /* Parser state ------------------------------------------------------------ */
 
