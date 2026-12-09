@@ -323,7 +323,8 @@ G_GNUC_INTERNAL void dbus_menu_exporter_item_about_to_show(DBusMenuExporterItem 
 {
 	if(self->tracker_item)
 		dbus_menu_exporter_tracker_item_request_submenu_shown(self->tracker_item, TRUE);
-	g_debug("Somebody send AboutToShow to root. It is nonsense.");
+	else
+		g_debug("Somebody send AboutToShow to root. It is nonsense.");
 }
 
 static void on_tracker_item_notify(GObject *object, GParamSpec *pspec, gpointer user_data)
