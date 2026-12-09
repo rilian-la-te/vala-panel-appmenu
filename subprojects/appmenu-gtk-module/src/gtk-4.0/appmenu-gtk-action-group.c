@@ -88,6 +88,7 @@ struct _UnityGtkAction
 	GMenu *submenu;
 	GVariantType *state_type;
 	GVariant *state;
+	GVariant *pending_state;
 	GListModel *widgets;
 	bool missing;
 	bool enabled;
@@ -295,16 +296,11 @@ static void unity_gtk_action_connect_widgets(struct _UnityGtkAction *self)
 	state_type(self);
 }
 
-struct state_struct
+static void connect_btn(struct _UnityGtkAction *self)
 {
-	struct _UnityGtkAction *self;
-	GVariant *state;
-};
-
-static gboolean connect_btn(struct state_struct *data)
-{
-	unity_gtk_action_connect_button(data->self, data->state);
-	return FALSE;
+	if(self->pending_state)
+		unity_gtk_action_connect_button(self, self->pending_state);
+	g_clear_pointer(&self->pending_state, g_variant_unref);
 }
 
 static void unity_gtk_action_add_state(struct _UnityGtkAction *self, GVariant *state)
@@ -314,10 +310,8 @@ static void unity_gtk_action_add_state(struct _UnityGtkAction *self, GVariant *s
 	g_autoptr(GMenuItem) item = g_menu_item_new(encoded, self->unmangled);
 	g_menu_item_set_attribute_value(item, G_MENU_ATTRIBUTE_TARGET, state);
 	g_menu_append_item(self->submenu, item);
-	struct state_struct *state_str = g_new0(struct state_struct, 1);
-	state_str->self                = self;
-	state_str->state               = state;
-	g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, (GSourceFunc)connect_btn, state_str, g_free);
+	self->pending_state = state;
+	g_idle_add_once((GSourceOnceFunc)connect_btn, self);
 }
 
 static void unity_gtk_action_change_action_state(struct _UnityGtkAction *self, GVariant *state)
@@ -396,6 +390,7 @@ static void unity_gtk_action_free(struct _UnityGtkAction *self)
 	              find_submenu_id_by_label(G_MENU_MODEL(self->group->model), submenu_label));
 	g_free(self->unmangled);
 	g_object_unref(self->submenu);
+	g_clear_pointer(&self->pending_state, g_variant_unref);
 	g_clear_pointer(&self->state, g_variant_unref);
 	g_clear_object(&self->widgets);
 	g_free(self);
@@ -592,8 +587,8 @@ static void unity_gtk_action_group_dispose(GObject *object)
 		gtk_widget_unparent(group->popover);
 	}
 	g_clear_object(&group->popover);
-	g_clear_object(&group->model);
 	g_clear_pointer(&group->entries, g_hash_table_unref);
+	g_clear_object(&group->model);
 	g_weak_ref_clear(&group->host);
 
 	G_OBJECT_CLASS(unity_gtk_action_group_parent_class)->dispose(object);
