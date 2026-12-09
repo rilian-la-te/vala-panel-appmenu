@@ -36,14 +36,24 @@ struct _UnityGtkMenuShell
 G_DEFINE_TYPE(UnityGtkMenuShell, unity_gtk_menu_shell, G_TYPE_MENU_MODEL)
 G_GNUC_INTERNAL G_DEFINE_QUARK(unity_gtk_menu_shell, unity_gtk_menu_shell);
 
-static UnityGtkMenuShell *unity_gtk_menu_shell_get(UnityGtkMenuShell *parent, GMenuModel *source)
+static UnityGtkMenuShell *unity_gtk_menu_shell_get(UnityGtkActionGroup *group, GMenuModel *source)
 {
 	UnityGtkMenuShell *shell = UNITY_GTK_MENU_SHELL(
 	    g_object_get_qdata(G_OBJECT(source), unity_gtk_menu_shell_quark()));
 	if (shell)
 		return shell;
-	return unity_gtk_menu_shell_new(parent->group, source);
+	return g_object_new(unity_gtk_menu_shell_get_type(), "source-model", source,
+	                    "monitor-group", group, NULL);
 }
+
+UnityGtkMenuShell *unity_gtk_menu_shell_new(UnityGtkActionGroup *group, GMenuModel *source)
+{
+	g_return_val_if_fail(UNITY_GTK_IS_ACTION_GROUP(group), NULL);
+	g_return_val_if_fail(G_IS_MENU_MODEL(source), NULL);
+
+	return g_object_ref(unity_gtk_menu_shell_get(group, source));
+}
+
 
 /* ------------------------------------------------------------------ *
  * GMenuModel vfuncs
@@ -115,7 +125,7 @@ static void model_get_item_links(GMenuModel *model, gint item_index, GHashTable 
 	while (g_menu_link_iter_get_next(old_iter, &name, &value))
 	{
 		g_hash_table_insert(*links, g_strdup(name),
-		                    g_object_ref(unity_gtk_menu_shell_get(self, value)));
+		                    g_object_ref(unity_gtk_menu_shell_get(self->group, value)));
 		g_object_unref(value);
 	}
 }
@@ -206,7 +216,6 @@ static void unity_gtk_menu_shell_dispose(GObject *object)
 	if (source)
 		g_signal_handlers_disconnect_by_data(source, self);
 
-	g_object_steal_qdata(G_OBJECT(source), unity_gtk_menu_shell_quark());
 	g_weak_ref_clear(&self->source);
 	g_clear_object(&self->group);
 	G_OBJECT_CLASS(unity_gtk_menu_shell_parent_class)->dispose(object);
@@ -257,13 +266,4 @@ static void unity_gtk_menu_shell_class_init(UnityGtkMenuShellClass *klass)
 static void unity_gtk_menu_shell_init(UnityGtkMenuShell *self)
 {
 	self->group = NULL;
-}
-
-UnityGtkMenuShell *unity_gtk_menu_shell_new(UnityGtkActionGroup *group, GMenuModel *source)
-{
-	g_return_val_if_fail(UNITY_GTK_IS_ACTION_GROUP(group), NULL);
-	g_return_val_if_fail(G_IS_MENU_MODEL(source), NULL);
-
-	return g_object_new(unity_gtk_menu_shell_get_type(), "source-model", source,
-	                    "monitor-group", group, NULL);
 }
