@@ -95,7 +95,13 @@ struct _UnityGtkAction
 
 static char *unity_gtk_action_encode_for_label(const char *str)
 {
-	return g_base64_encode((const unsigned char *)str, strlen(str));
+	return g_base64_encode((const unsigned char *)str, strlen(str) + 1);
+}
+
+static char *unity_gtk_action_decode_for_label(const char *str)
+{
+	unsigned long len;
+	return (char *)g_base64_decode(str, &len);
 }
 
 static GtkWidget *find_widget_by_text(GtkWidget *root, const char *target_text)
@@ -158,7 +164,8 @@ static void unity_gtk_action_widget_notify(GObject *w, GParamSpec *pspec, void *
 			g_autofree char *text             = NULL;
 			gboolean active;
 			g_object_get(w, "text", &text, "active", &active, NULL);
-			g_action_parse_detailed_name(text, &name, &default_value, NULL);
+			g_autofree char *decoded = unity_gtk_action_decode_for_label(text);
+			g_action_parse_detailed_name(decoded, &name, &default_value, NULL);
 			if (g_str_equal(name, self->unmangled))
 			{
 				bool have_target = !!default_value;
