@@ -310,6 +310,7 @@ static void unity_gtk_action_add_state(struct _UnityGtkAction *self, GVariant *s
 	g_autoptr(GMenuItem) item = g_menu_item_new(encoded, self->unmangled);
 	g_menu_item_set_attribute_value(item, G_MENU_ATTRIBUTE_TARGET, state);
 	g_menu_append_item(self->submenu, item);
+	g_clear_pointer(&self->pending_state, g_variant_unref);
 	self->pending_state = state;
 	g_idle_add_once((GSourceOnceFunc)connect_btn, self);
 }
@@ -386,8 +387,9 @@ static void unity_gtk_action_free(struct _UnityGtkAction *self)
 	g_autofree char *submenu_label = g_strdup_printf("%s+submenu", self->unmangled);
 	while (g_idle_remove_by_data(self))
 		;
-	g_menu_remove(self->group->model,
-	              find_submenu_id_by_label(G_MENU_MODEL(self->group->model), submenu_label));
+	int submenu_id = find_submenu_id_by_label(G_MENU_MODEL(self->group->model), submenu_label);
+	if (submenu_id >= 0)
+		g_menu_remove(self->group->model, submenu_id);
 	g_free(self->unmangled);
 	g_object_unref(self->submenu);
 	g_clear_pointer(&self->pending_state, g_variant_unref);
@@ -544,6 +546,7 @@ static void unity_gtk_action_group_constructed(GObject *object)
 		self->model   = g_menu_new();
 		self->popover = gtk_popover_menu_new_from_model(G_MENU_MODEL(self->model));
 		gtk_widget_set_visible(self->popover, false);
+		g_object_ref_sink(self->popover);
 		gtk_widget_set_parent(self->popover, host);
 	}
 	G_OBJECT_CLASS(unity_gtk_action_group_parent_class)->constructed(object);
