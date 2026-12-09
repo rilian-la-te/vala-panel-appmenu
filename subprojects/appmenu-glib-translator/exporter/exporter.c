@@ -298,8 +298,9 @@ static gboolean dbus_menu_exporter_handle_event_group(DBusMenuXml *object,
 	g_variant_builder_init(&errors_builder, G_VARIANT_TYPE("ai"));
 
 	g_variant_iter_init(&iter, events);
-	while (g_variant_iter_next(&iter, "(i&s&vu)", &id, &event_id, &data, &timestamp))
+	while (g_variant_iter_next(&iter, "(i&svu)", &id, &event_id, &data, &timestamp))
 	{
+		g_autoptr(GVariant) got = data;
 		DBusMenuExporterItem *item = dbus_menu_exporter_get_by_id(self, id);
 
 		if (id < 0 || item == NULL)
