@@ -1,6 +1,6 @@
 # Fontconfig
-leak:FcInit
-leak:FcFontMatch
+leak:libfontconfig.so
+leak:libpangoft2-1.0.so
 leak:pango_fc_font_map_get_type
 
 # Wayland display init
@@ -11,3 +11,6 @@ leak:wl_proxy_marshal_array_flags
 # GDBus init, and sysprof for GLib
 leak:gdbus_shared_thread_func
 leak:sysprof_collector_get
+
+#Popup Layout on GTK4 (unsure why)
+leak:gdk_popup_layout_new

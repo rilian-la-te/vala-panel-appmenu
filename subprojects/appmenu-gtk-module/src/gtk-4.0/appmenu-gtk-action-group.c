@@ -210,7 +210,8 @@ static GtkWidget *unity_gtk_action_get_widget_by_state(struct _UnityGtkAction *s
 	GtkStack *stack        = gtk_popover_menu_get_stack(GTK_POPOVER_MENU(self->group->popover));
 	GtkWidget *box         = gtk_stack_get_child_by_name(stack, submenu_label);
 	g_autofree char *label = NULL;
-	if (state)
+	bool no_state = self->state_type && g_variant_type_equal(self->state_type, G_VARIANT_TYPE_BOOLEAN);
+	if (state && !no_state)
 		label = g_action_print_detailed_name(self->unmangled, state);
 	else
 		label = g_strdup(self->unmangled);
@@ -315,20 +316,21 @@ static void unity_gtk_action_add_state(struct _UnityGtkAction *self, GVariant *s
 	g_idle_add_once((GSourceOnceFunc)connect_btn, self);
 }
 
-static void unity_gtk_action_change_action_state(struct _UnityGtkAction *self, GVariant *state)
+static void unity_gtk_action_change_action_state(struct _UnityGtkAction *self, GVariant *state_ref)
 {
+	g_autoptr(GVariant) state = g_variant_ref_sink(state_ref);
 	if (!self->state_type)
 		return;
-	if (g_variant_equal(self->state_type, G_VARIANT_TYPE_BOOLEAN))
+	if (g_variant_type_equal(self->state_type, G_VARIANT_TYPE_BOOLEAN))
 	{
 		GtkWidget *main_widget = unity_gtk_action_get_main_widget(self);
 		gboolean active        = false;
 		g_object_get(G_OBJECT(main_widget), "active", &active, NULL);
 		if (active == g_variant_get_boolean(state))
 			return;
-		gtk_widget_activate_action_variant(main_widget, self->unmangled, state);
+		gtk_widget_activate_action_variant(main_widget, self->unmangled, NULL); //Booleans in GTK activates without state
 	}
-	else if (g_variant_equal(self->state_type, G_VARIANT_TYPE_STRING))
+	else if (g_variant_type_equal(self->state_type, G_VARIANT_TYPE_STRING))
 	{
 		g_autofree char *state_label = g_action_print_detailed_name(self->unmangled, state);
 		g_autofree char *encoded     = unity_gtk_action_encode_for_label(state_label);
