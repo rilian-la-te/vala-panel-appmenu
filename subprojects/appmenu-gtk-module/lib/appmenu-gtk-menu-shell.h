@@ -33,7 +33,7 @@ G_END_DECLS
 
 G_BEGIN_DECLS
 
-UnityGtkMenuShell *unity_gtk_menu_shell_new(GtkMenuShell *menu_shell);
+UnityGtkMenuShell *unity_gtk_menu_shell_new(GtkWidget *menu_shell);
 
 GtkWidget* unity_gtk_menu_shell_get_widget(UnityGtkMenuShell* self);
 

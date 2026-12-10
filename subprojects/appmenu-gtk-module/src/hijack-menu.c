@@ -106,7 +106,7 @@ static void gtk_window_connect_menu_shell(GtkWindow *window, GtkMenuShell *menu_
 
 			if (iter == NULL)
 			{
-				UnityGtkMenuShell *shell = unity_gtk_menu_shell_new(menu_shell);
+				UnityGtkMenuShell *shell = unity_gtk_menu_shell_new(GTK_WIDGET(menu_shell));
 
 				unity_gtk_action_group_connect_shell(UNITY_GTK_ACTION_GROUP(window_data->action_group),
 				                                     shell);

@@ -33,7 +33,7 @@ fixture_setup(Fixture *f, GMenuModel *source)
 #else
 	f->menubar      = gtk_menu_bar_new();
 	gtk_menu_shell_bind_model(GTK_MENU_SHELL(f->menubar), source, NULL, TRUE);
-	f->shell        = unity_gtk_menu_shell_new(GTK_MENU_SHELL(f->menubar));
+	f->shell        = unity_gtk_menu_shell_new(f->menubar);
 	f->action_group = unity_gtk_action_group_new(NULL);
 	unity_gtk_action_group_connect_shell(f->action_group, f->shell);
 #endif

@@ -78,7 +78,7 @@ int main(int argc, char *argv[])
 	gtk_menu_shell_bind_model(GTK_MENU_SHELL(menubar), source, NULL, TRUE);
 
 	/* Parse GtkMenuShell back into a GMenuModel. */
-	UnityGtkMenuShell *shell = unity_gtk_menu_shell_new(GTK_MENU_SHELL(menubar));
+	UnityGtkMenuShell *shell = unity_gtk_menu_shell_new(menubar);
 
 	/* The parser only emits action attributes for items that have a
 	 * UnityGtkAction attached, so an action group must be created and

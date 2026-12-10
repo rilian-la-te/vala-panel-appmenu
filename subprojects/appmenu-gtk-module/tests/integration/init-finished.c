@@ -82,7 +82,7 @@ G_GNUC_INTERNAL void test_func(void)
 	                 G_CALLBACK(on_submenu_show), NULL);
 
 	GMenuModel *shell =
-	    G_MENU_MODEL(unity_gtk_menu_shell_new(GTK_MENU_SHELL(menubar)));
+	    G_MENU_MODEL(unity_gtk_menu_shell_new(menubar));
 	(void)g_menu_model_get_n_items(shell);
 	state_ready = TRUE;
 	g_assert_false(saw_show_before_ready);

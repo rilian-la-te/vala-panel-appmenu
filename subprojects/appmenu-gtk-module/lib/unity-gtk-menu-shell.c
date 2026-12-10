@@ -954,7 +954,7 @@ static void unity_gtk_menu_shell_init(UnityGtkMenuShell *self)
  *
  * Returns: a new #UnityGtkMenuShell based on @menu_shell.
  */
-UnityGtkMenuShell *unity_gtk_menu_shell_new(GtkMenuShell *menu_shell)
+UnityGtkMenuShell *unity_gtk_menu_shell_new(GtkWidget *menu_shell)
 {
 	UnityGtkMenuShell *shell = g_object_new(UNITY_GTK_TYPE_MENU_SHELL, NULL);
 	GtkSettings *settings    = gtk_settings_get_default();
@@ -968,7 +968,7 @@ UnityGtkMenuShell *unity_gtk_menu_shell_new(GtkMenuShell *menu_shell)
 		g_object_get(settings, "gtk-enable-mnemonics", &shell->has_mnemonics, NULL);
 	}
 
-	unity_gtk_menu_shell_set_menu_shell(shell, menu_shell);
+	unity_gtk_menu_shell_set_menu_shell(shell, GTK_MENU_SHELL(menu_shell));
 
 	return shell;
 }
