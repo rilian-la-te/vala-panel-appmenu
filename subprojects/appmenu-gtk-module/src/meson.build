@@ -29,8 +29,7 @@ module_sources += common_gtk_sources
 
 conf_data = configuration_data()
 conf_data.set('PROJECT_NAME', meson.project_name())
-conf_data.set('APPMENU_PREFIX', prefix)
-conf_data.set('APPMENU_LIBDIR', get_option('libdir'))
+conf_data.set('APPMENU_LIBDIR', prefix / get_option('libdir'))
 appmenu_config_h = configure_file(
     input: 'consts.h.in',
     output: 'consts.h',

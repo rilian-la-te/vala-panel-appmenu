@@ -28,7 +28,6 @@
 #define APPMENU_CONFIG_DIR "@PROJECT_NAME@"
 #define APPMENU_DEFAULT_CONFIG "default.conf"
 #define APPMENU_CORE_CONFIG "Core"
-#define APPMENU_PREFIX "@APPMENU_PREFIX@"
 #define APPMENU_LIBDIR "@APPMENU_LIBDIR@"
 #define BLACKLIST_KEY "blacklist"
 #define SHELL_OVERRIDE_KEY "shell-override"

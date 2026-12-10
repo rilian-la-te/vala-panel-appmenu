@@ -195,11 +195,8 @@ static gboolean load_backend(guint major)
 				return TRUE;
 		}
 
-#ifdef APPMENU_PREFIX
-		g_autofree gchar *sys_dir = g_path_is_absolute(APPMENU_LIBDIR)
-			? g_build_filename(APPMENU_LIBDIR, rel, NULL)
-			: g_build_filename(APPMENU_PREFIX, APPMENU_LIBDIR, rel, NULL);
-		if (scan_dir(sys_dir, major))
+#ifdef APPMENU_LIBDIR
+		if (scan_dir(APPMENU_LIBDIR, major))
 			return TRUE;
 #endif
 	}
