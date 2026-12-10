@@ -30,7 +30,8 @@ names = [
     'kde-title-leading-hidden',
     'dummy-labels-only',
     'firefox-stubs',
-    'separator-run'
+    'separator-run',
+    'exporter-request-events'
 ]
 
 foreach name : names
