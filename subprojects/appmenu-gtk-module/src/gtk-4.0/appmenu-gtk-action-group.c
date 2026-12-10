@@ -387,6 +387,7 @@ static void unity_gtk_action_free(struct _UnityGtkAction *self)
 	g_autofree char *submenu_label = g_strdup_printf("%s+submenu", self->unmangled);
 	while (g_idle_remove_by_data(self))
 		;
+	g_clear_object(&self->widgets);
 	int submenu_id = find_submenu_id_by_label(G_MENU_MODEL(self->group->model), submenu_label);
 	if (submenu_id >= 0)
 		g_menu_remove(self->group->model, submenu_id);
@@ -394,7 +395,6 @@ static void unity_gtk_action_free(struct _UnityGtkAction *self)
 	g_object_unref(self->submenu);
 	g_clear_pointer(&self->pending_state, g_variant_unref);
 	g_clear_pointer(&self->state, g_variant_unref);
-	g_clear_object(&self->widgets);
 	g_free(self);
 }
 

@@ -30,30 +30,23 @@ struct _UnityGtkMenuShell
 
 	/*< private >*/
 	UnityGtkActionGroup *group; /* owned */
-	GWeakRef source;
+	GMenuModel *source;         /* owned */
 };
 
 G_DEFINE_TYPE(UnityGtkMenuShell, unity_gtk_menu_shell, G_TYPE_MENU_MODEL)
 G_GNUC_INTERNAL G_DEFINE_QUARK(unity_gtk_menu_shell, unity_gtk_menu_shell);
 
-static UnityGtkMenuShell *unity_gtk_menu_shell_get(UnityGtkActionGroup *group, GMenuModel *source)
-{
-	UnityGtkMenuShell *shell = UNITY_GTK_MENU_SHELL(
-	    g_object_get_qdata(G_OBJECT(source), unity_gtk_menu_shell_quark()));
-	if (shell)
-		return shell;
-	return g_object_new(unity_gtk_menu_shell_get_type(), "source-model", source,
-	                    "monitor-group", group, NULL);
-}
-
+/* Returns a new reference. Every caller that wants a proxy for @source must go
+ * through this factory, and the proxy holds @source strongly: handing the same
+ * source model to two proxies would give one reference two owners. */
 UnityGtkMenuShell *unity_gtk_menu_shell_new(UnityGtkActionGroup *group, GMenuModel *source)
 {
 	g_return_val_if_fail(UNITY_GTK_IS_ACTION_GROUP(group), NULL);
 	g_return_val_if_fail(G_IS_MENU_MODEL(source), NULL);
 
-	return g_object_ref(unity_gtk_menu_shell_get(group, source));
+	return g_object_new(unity_gtk_menu_shell_get_type(), "source-model", source,
+	                    "monitor-group", group, NULL);
 }
-
 
 /* ------------------------------------------------------------------ *
  * GMenuModel vfuncs
@@ -61,18 +54,16 @@ UnityGtkMenuShell *unity_gtk_menu_shell_new(UnityGtkActionGroup *group, GMenuMod
 
 static gboolean model_is_mutable(GMenuModel *model)
 {
-	UnityGtkMenuShell *self      = UNITY_GTK_MENU_SHELL(model);
-	g_autoptr(GMenuModel) source = g_weak_ref_get(&self->source);
+	UnityGtkMenuShell *self = UNITY_GTK_MENU_SHELL(model);
 
-	return !source || g_menu_model_is_mutable(source);
+	return !self->source || g_menu_model_is_mutable(self->source);
 }
 
 static gint model_get_n_items(GMenuModel *model)
 {
-	UnityGtkMenuShell *self      = UNITY_GTK_MENU_SHELL(model);
-	g_autoptr(GMenuModel) source = g_weak_ref_get(&self->source);
+	UnityGtkMenuShell *self = UNITY_GTK_MENU_SHELL(model);
 
-	return source ? g_menu_model_get_n_items(source) : 0;
+	return self->source ? g_menu_model_get_n_items(self->source) : 0;
 }
 
 /* Only is_mutable / get_n_items / get_item_attributes / get_item_links are overridden. The
@@ -80,17 +71,16 @@ static gint model_get_n_items(GMenuModel *model)
  * so those vfunc slots must be left untouched. */
 static void model_get_item_attributes(GMenuModel *model, gint item_index, GHashTable **attributes)
 {
-	UnityGtkMenuShell *self      = UNITY_GTK_MENU_SHELL(model);
-	g_autoptr(GMenuModel) source = g_weak_ref_get(&self->source);
-	*attributes                  = NULL;
+	UnityGtkMenuShell *self = UNITY_GTK_MENU_SHELL(model);
+	*attributes             = NULL;
 
-	if (!source || item_index < 0 || item_index >= g_menu_model_get_n_items(source))
+	if (!self->source || item_index < 0 || item_index >= g_menu_model_get_n_items(self->source))
 		return;
 
 	*attributes =
-	    g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)g_variant_unref);
+	    g_hash_table_new_full(g_str_hash, g_str_equal, NULL, (GDestroyNotify)g_variant_unref);
 	g_autoptr(GMenuAttributeIter) old_iter =
-	    g_menu_model_iterate_item_attributes(source, item_index);
+	    g_menu_model_iterate_item_attributes(self->source, item_index);
 	const gchar *name = NULL;
 	GVariant *value   = NULL;
 	while (g_menu_attribute_iter_get_next(old_iter, &name, &value))
@@ -103,30 +93,30 @@ static void model_get_item_attributes(GMenuModel *model, gint item_index, GHashT
 			g_variant_unref(value);
 			value = g_variant_ref_sink(g_variant_new_take_string(mangled));
 		}
-		g_hash_table_insert(*attributes, g_strdup(name), value);
+		g_hash_table_insert(*attributes, (void*)name, value);
 	}
 }
 
 static void model_get_item_links(GMenuModel *model, gint item_index, GHashTable **links)
 {
-	UnityGtkMenuShell *self      = (UnityGtkMenuShell *)model;
-	g_autoptr(GMenuModel) source = g_weak_ref_get(&self->source);
+	UnityGtkMenuShell *self = (UnityGtkMenuShell *)model;
 
 	*links = NULL;
 
-	if (!source || item_index < 0 || item_index >= g_menu_model_get_n_items(source))
+	if (!self->source || item_index < 0 || item_index >= g_menu_model_get_n_items(self->source))
 		return;
 
 	*links =
-	    g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)g_object_unref);
-	g_autoptr(GMenuLinkIter) old_iter = g_menu_model_iterate_item_links(source, item_index);
-	const gchar *name                 = NULL;
-	GMenuModel *value                 = NULL;
+	    g_hash_table_new_full(g_str_hash, g_str_equal, NULL, (GDestroyNotify)g_object_unref);
+	g_autoptr(GMenuLinkIter) old_iter =
+	    g_menu_model_iterate_item_links(self->source, item_index);
+	const gchar *name = NULL;
+	GMenuModel *value = NULL;
 	while (g_menu_link_iter_get_next(old_iter, &name, &value))
 	{
-		g_hash_table_insert(*links, g_strdup(name),
-		                    g_object_ref(unity_gtk_menu_shell_get(self->group, value)));
-		g_object_unref(value);
+		g_autoptr(GMenuModel) got = value;
+		g_hash_table_insert(*links, (void*)name,
+		                    unity_gtk_menu_shell_new(self->group, got));
 	}
 }
 
@@ -144,23 +134,23 @@ enum
 
 static void register_all_items(UnityGtkMenuShell *self, int start, int end)
 {
-	g_autoptr(GMenuModel) source = g_weak_ref_get(&self->source);
-	if (!source)
+	if (!self->source)
 		return;
 	if (start < 0)
 		start = 0;
 	if (end < 0)
-		end = g_menu_model_get_n_items(source);
+		end = g_menu_model_get_n_items(self->source);
 	for (int i = start; i < end; i++)
 	{
 		g_autofree char *action         = NULL;
 		g_autofree char *submenu_action = NULL;
 		g_autoptr(GVariant) target      = NULL;
-		g_menu_model_get_item_attribute(source, i, G_MENU_ATTRIBUTE_ACTION, "s", &action);
-		g_menu_model_get_item_attribute(source, i, G_MENU_ATTRIBUTE_SUBMENU_ACTION, "s",
-		                                &submenu_action);
-		target =
-		    g_menu_model_get_item_attribute_value(source, i, G_MENU_ATTRIBUTE_TARGET, NULL);
+		g_menu_model_get_item_attribute(self->source, i, G_MENU_ATTRIBUTE_ACTION, "s",
+		                                &action);
+		g_menu_model_get_item_attribute(self->source, i, G_MENU_ATTRIBUTE_SUBMENU_ACTION,
+		                                "s", &submenu_action);
+		target = g_menu_model_get_item_attribute_value(self->source, i,
+		                                               G_MENU_ATTRIBUTE_TARGET, NULL);
 		if (submenu_action)
 			unity_gtk_action_group_register_action_state(self->group, submenu_action,
 			                                             NULL);
@@ -186,12 +176,12 @@ static void unity_gtk_menu_shell_set_property(GObject *object, guint id, const G
 	{
 	case PROP_SOURCE_MODEL:
 	{
-		GMenuModel *source        = g_value_get_object(value);
-		g_autoptr(GMenuModel) old = g_weak_ref_get(&self->source);
+		GMenuModel *source        = g_value_dup_object(value);
+		g_autoptr(GMenuModel) old = self->source;
 		if (old)
 			g_signal_handlers_disconnect_by_data(old, self);
 
-		g_weak_ref_set(&self->source, source);
+		self->source = source;
 		if (source)
 			g_signal_connect(source, "items-changed",
 			                 G_CALLBACK(on_source_items_changed), self);
@@ -210,27 +200,22 @@ static void unity_gtk_menu_shell_set_property(GObject *object, guint id, const G
 
 static void unity_gtk_menu_shell_dispose(GObject *object)
 {
-	UnityGtkMenuShell *self      = UNITY_GTK_MENU_SHELL(object);
-	g_autoptr(GMenuModel) source = g_weak_ref_get(&self->source);
+	UnityGtkMenuShell *self = UNITY_GTK_MENU_SHELL(object);
 
-	if (source)
-		g_signal_handlers_disconnect_by_data(source, self);
+	if (self->source)
+		g_signal_handlers_disconnect_by_data(self->source, self);
 
-	g_weak_ref_clear(&self->source);
+	g_clear_object(&self->source);
 	g_clear_object(&self->group);
 	G_OBJECT_CLASS(unity_gtk_menu_shell_parent_class)->dispose(object);
 }
 
 static void unity_gtk_menu_shell_constructed(GObject *object)
 {
-	UnityGtkMenuShell *self      = UNITY_GTK_MENU_SHELL(object);
-	g_autoptr(GMenuModel) source = g_weak_ref_get(&self->source);
-	if (source)
-	{
-		g_object_set_qdata_full(G_OBJECT(source), unity_gtk_menu_shell_quark(), self,
-		                        (GDestroyNotify)g_object_unref);
+	UnityGtkMenuShell *self = UNITY_GTK_MENU_SHELL(object);
+	if (self->source)
 		register_all_items(self, -1, -1);
-	}
+
 	G_OBJECT_CLASS(unity_gtk_menu_shell_parent_class)->constructed(object);
 }
 
