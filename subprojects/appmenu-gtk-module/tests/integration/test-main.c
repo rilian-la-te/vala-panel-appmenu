@@ -11,6 +11,9 @@ int main(int argc, char *argv[])
 	g_setenv("GTK_A11Y", "none", TRUE);
 	g_setenv("GTK_MODULES", "", TRUE);
 	g_setenv("GIO_USE_VFS", "local", TRUE);
+#if GTK_MAJOR_VERSION == 4
+	g_setenv("GDK_DEBUG", "no-portals", TRUE);
+#endif
 	g_setenv("GIO_USE_VOLUME_MONITOR", "unix", TRUE);
 	g_test_init(&argc, &argv, NULL);
 
