@@ -1,7 +1,6 @@
 libdir = gtk4.get_variable(pkgconfig: 'libdir')
 gtk_bin_ver = gtk4.get_variable(pkgconfig: 'gtk_binary_version')
-gtk_host = gtk4.get_variable(pkgconfig: 'gtk_host')
-immoduledir = join_paths(libdir, 'gtk-4.0', gtk_bin_ver, gtk_host, 'immodules')
+immoduledir = join_paths(libdir, 'gtk-4.0', gtk_bin_ver, 'immodules')
 
 gtk4_parser_inc = include_directories('.')
 gtk4_action_group_sources = files(
