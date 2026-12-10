@@ -1250,3 +1250,14 @@ void unity_gtk_menu_shell_set_debug(gboolean debug)
 {
 	unity_gtk_menu_shell_debug = debug;
 }
+
+/**
+ * unity_gtk_menu_shell_get_widget:
+ * @self: a #UnityGtkMenuShell
+ *
+ * Returns: (transfer none) (nullable): the #GtkWidget for the shell
+ */
+GtkWidget* unity_gtk_menu_shell_get_widget(UnityGtkMenuShell* self)
+{
+	return GTK_WIDGET(self->menu_shell);
+}

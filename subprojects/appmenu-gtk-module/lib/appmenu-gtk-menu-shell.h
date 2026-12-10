@@ -33,27 +33,9 @@ G_END_DECLS
 
 G_BEGIN_DECLS
 
-/**
- * UnityGtkMenuShell:
- *
- * Opaque [GMenuModel](https://docs.gtk.org/gio/class.MenuModel.html) proxy for
- * [GtkMenuShell](https://docs.gtk.org/gtk3/class.MenuShell.html).
- */
-struct _UnityGtkMenuShell
-{
-	GMenuModel parent_instance;
-
-	/*< private >*/
-	GtkMenuShell *menu_shell;
-	gboolean has_mnemonics;
-	GPtrArray *items;
-	GPtrArray *sections;
-	GSequence *visible_indices;
-	GSequence *separator_indices;
-	UnityGtkActionGroup *action_group;
-};
-
 UnityGtkMenuShell *unity_gtk_menu_shell_new(GtkMenuShell *menu_shell);
+
+GtkWidget* unity_gtk_menu_shell_get_widget(UnityGtkMenuShell* self);
 
 void unity_gtk_menu_shell_set_debug(gboolean debug);
 

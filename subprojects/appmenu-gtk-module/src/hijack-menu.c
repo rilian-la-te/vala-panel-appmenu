@@ -59,7 +59,7 @@ static void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkMenuShell *me
 			i++;
 
 		for (iter = window_data->menus; iter != NULL; iter = g_slist_next(iter), i++)
-			if (UNITY_GTK_MENU_SHELL(iter->data)->menu_shell == menu_shell)
+			if (GTK_MENU_SHELL(unity_gtk_menu_shell_get_widget(iter->data)) == menu_shell)
 				break;
 
 		if (iter != NULL)
@@ -101,7 +101,7 @@ static void gtk_window_connect_menu_shell(GtkWindow *window, GtkMenuShell *menu_
 			GSList *iter;
 
 			for (iter = window_data->menus; iter != NULL; iter = g_slist_next(iter))
-				if (UNITY_GTK_MENU_SHELL(iter->data)->menu_shell == menu_shell)
+				if (GTK_MENU_SHELL(unity_gtk_menu_shell_get_widget(iter->data)) == menu_shell)
 					break;
 
 			if (iter == NULL)
