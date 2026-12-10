@@ -12,7 +12,6 @@ struct _DBusMenuExporterMuxer
   GObject        parent_instance;
   GtkActionTree *tree;
   GtkActionNode *node;
-  const gchar  **prefix_cache;
 };
 
 static void muxer_action_group_iface_init (GActionGroupInterface *iface);
@@ -71,14 +70,6 @@ find_prefix_for_group (DBusMenuExporterMuxer *self,
 
   return NULL;
 }
-
-#define muxer_disconnect_all(group)                                                        \
-  G_STMT_START {                                                                            \
-    g_signal_handlers_disconnect_by_func_only ((group), on_action_added);                  \
-    g_signal_handlers_disconnect_by_func_only ((group), on_action_removed);                \
-    g_signal_handlers_disconnect_by_func_only ((group), on_action_enabled_changed);        \
-    g_signal_handlers_disconnect_by_func_only ((group), on_action_state_changed);          \
-  } G_STMT_END
 
 static void
 on_action_added (GActionGroup          *group,
@@ -310,7 +301,7 @@ dbus_menu_exporter_muxer_remove (DBusMenuExporterMuxer *self,
   group = g_object_ref (source->group);
   names = g_action_group_list_actions (group);
 
-  muxer_disconnect_all (group);
+  g_signal_handlers_disconnect_by_data(group, self);
 
   gtk_action_node_remove_group (self->node, prefix);
 
