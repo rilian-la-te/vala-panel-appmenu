@@ -42,6 +42,8 @@ enum
 static GParamSpec *properties[LAST_PROP] = { NULL };
 G_DEFINE_TYPE(DBusMenuExporter, dbus_menu_exporter, G_TYPE_OBJECT)
 
+extern GtkActionNode* dbus_menu_exporter_muxer_get_node(DBusMenuExporterMuxer* self);
+
 static void dbus_menu_exporter_tracker_add_func(DBusMenuExporterTrackerItem *item, gint position,
                                                 gpointer user_data);
 static void dbus_menu_exporter_tracker_remove_func(gint position, gpointer user_data);
