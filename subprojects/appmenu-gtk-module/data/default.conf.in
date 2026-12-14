@@ -10,7 +10,7 @@
 
 [Core]
 # List of applications where appmenu-gtk-module should be disabled.
-blacklist=anjuta;freeciv;freeciv-gtk2;freeciv-gtk3;glade;gwyddion;acroread;emacs;emacs23;emacs23-lucid;emacs24;emacs24-lucid
+blacklist=anjuta;freeciv;freeciv-gtk2;freeciv-gtk3;glade;gwyddion;acroread;
 
 # If this is enabled, menus will follow module presence and possibility of
 # export, not shell settings.
