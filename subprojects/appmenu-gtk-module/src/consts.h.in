@@ -29,6 +29,7 @@
 #define APPMENU_DEFAULT_CONFIG "default.conf"
 #define APPMENU_CORE_CONFIG "Core"
 #define APPMENU_LIBDIR "@APPMENU_LIBDIR@"
+#define MODULE_NAME "module-name"
 #define BLACKLIST_KEY "blacklist"
 #define SHELL_OVERRIDE_KEY "shell-override"
 #define BACKENDS_ALLOWED "backends-allowed"

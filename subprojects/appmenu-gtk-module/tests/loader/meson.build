@@ -3,7 +3,7 @@ python = pymod.find_installation('python3', modules: ['gi'], required: false)
 
 subdir('immodules')
 subdir('mods4')
-subdir('gtk3-only-mods4')
+subdir('gtk3-only-mods')
 subdir('etc/appmenu-gtk-module')
 subdir('etc-gtk3-only/appmenu-gtk-module')
 

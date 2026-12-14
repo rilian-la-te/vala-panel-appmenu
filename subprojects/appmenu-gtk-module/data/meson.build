@@ -1,6 +1,14 @@
 sysconf_xdg_dir = join_paths(get_option('sysconfdir'), 'xdg')
 
-install_data('default.conf',
+
+default = configuration_data()
+default.set('PROJECT_NAME', meson.project_name())
+default.set('APPMENU_LIBDIR', prefix / get_option('libdir'))
+default_conf = configure_file(
+    input: 'default.conf.in',
+    output: 'default.conf',
+    configuration: conf_data,
+    install: true,
     install_dir: join_paths(sysconf_xdg_dir, meson.project_name())
 )
 

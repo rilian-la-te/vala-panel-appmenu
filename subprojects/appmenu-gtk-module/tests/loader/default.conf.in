@@ -1,2 +1,3 @@
 [Loader]
+module-name=appmenu-gtk4-module
 backend-subpath=@BACKEND_SUBPATH@

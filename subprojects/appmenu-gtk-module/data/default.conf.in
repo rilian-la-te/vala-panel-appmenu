@@ -21,4 +21,5 @@ shell-override=true
 backends-allowed=x11;gtk-shell-wayland;kwin-wayland
 
 [Loader]
-backend-subpath=lib/appmenu-gtk-module-%d/modules
+module-name=@PROJECT_NAME@
+backend-subpath=@APPMENU_LIBDIR@/loader-gtk+/modules

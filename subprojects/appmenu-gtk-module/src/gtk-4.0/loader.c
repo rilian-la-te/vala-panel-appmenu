@@ -137,10 +137,12 @@ static gboolean name_matches_major(const char *fname, guint major)
 	if (!g_str_has_suffix(fname, ".so"))
 		return FALSE;
 
+	GKeyFile *cfg = appmenu_settings_get();
+	g_autofree char* module_name = g_key_file_get_string(cfg, APPMENU_LOADER_CONFIG, MODULE_NAME, NULL);
+
 	const char *base = g_str_has_prefix(fname, "lib") ? fname + 3 : fname;
-	g_autofree gchar *a = g_strdup_printf("appmenu-gtk-module%u.so", major);
-	g_autofree gchar *b = g_strdup_printf("appmenu-gtk%u-module.so", major);
-	return g_strcmp0(base, a) == 0 || g_strcmp0(base, b) == 0;
+	g_autofree gchar *md = g_strdup_printf("%s.so", module_name);
+	return g_strcmp0(base, md) == 0;
 }
 
 static gboolean scan_dir(const char *dir, guint major)
