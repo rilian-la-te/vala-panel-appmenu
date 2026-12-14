@@ -44,8 +44,8 @@ UnityGtkMenuShell *unity_gtk_menu_shell_new(UnityGtkActionGroup *group, GMenuMod
 	g_return_val_if_fail(UNITY_GTK_IS_ACTION_GROUP(group), NULL);
 	g_return_val_if_fail(G_IS_MENU_MODEL(source), NULL);
 
-	return g_object_new(unity_gtk_menu_shell_get_type(), "source-model", source,
-	                    "monitor-group", group, NULL);
+	return g_object_new(unity_gtk_menu_shell_get_type(), "model", source,
+	                    "action-group", group, NULL);
 }
 
 /* ------------------------------------------------------------------ *
@@ -93,7 +93,7 @@ static void model_get_item_attributes(GMenuModel *model, gint item_index, GHashT
 			g_variant_unref(value);
 			value = g_variant_ref_sink(g_variant_new_take_string(mangled));
 		}
-		g_hash_table_insert(*attributes, (void*)name, value);
+		g_hash_table_insert(*attributes, (void *)name, value);
 	}
 }
 
@@ -115,7 +115,7 @@ static void model_get_item_links(GMenuModel *model, gint item_index, GHashTable 
 	while (g_menu_link_iter_get_next(old_iter, &name, &value))
 	{
 		g_autoptr(GMenuModel) got = value;
-		g_hash_table_insert(*links, (void*)name,
+		g_hash_table_insert(*links, (void *)name,
 		                    unity_gtk_menu_shell_new(self->group, got));
 	}
 }
@@ -198,6 +198,25 @@ static void unity_gtk_menu_shell_set_property(GObject *object, guint id, const G
 	}
 }
 
+static void unity_gtk_menu_shell_get_property(GObject *object, guint id, GValue *value,
+                                              GParamSpec *pspec)
+{
+	UnityGtkMenuShell *self = UNITY_GTK_MENU_SHELL(object);
+
+	switch (id)
+	{
+	case PROP_SOURCE_MODEL:
+		g_value_set_object(value, self->source);
+		break;
+	case PROP_MONITOR_GROUP:
+		g_value_set_object(value, self->group);
+		break;
+	default:
+		G_OBJECT_WARN_INVALID_PROPERTY_ID(object, id, pspec);
+		break;
+	}
+}
+
 static void unity_gtk_menu_shell_dispose(GObject *object)
 {
 	UnityGtkMenuShell *self = UNITY_GTK_MENU_SHELL(object);
@@ -225,6 +244,7 @@ static void unity_gtk_menu_shell_class_init(UnityGtkMenuShellClass *klass)
 	GMenuModelClass *model_class = G_MENU_MODEL_CLASS(klass);
 
 	object_class->constructed  = unity_gtk_menu_shell_constructed;
+	object_class->get_property = unity_gtk_menu_shell_get_property;
 	object_class->set_property = unity_gtk_menu_shell_set_property;
 	object_class->dispose      = unity_gtk_menu_shell_dispose;
 
@@ -237,12 +257,12 @@ static void unity_gtk_menu_shell_class_init(UnityGtkMenuShellClass *klass)
 		static GParamSpec *pspecs[N_PROPS];
 
 		pspecs[PROP_SOURCE_MODEL] =
-		    g_param_spec_object("source-model", NULL, NULL, G_TYPE_MENU_MODEL,
-		                        G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
+		    g_param_spec_object("model", NULL, NULL, G_TYPE_MENU_MODEL,
+		                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY |
 		                            G_PARAM_STATIC_STRINGS);
 		pspecs[PROP_MONITOR_GROUP] =
-		    g_param_spec_object("monitor-group", NULL, NULL, UNITY_GTK_TYPE_ACTION_GROUP,
-		                        G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY |
+		    g_param_spec_object("action-group", NULL, NULL, G_TYPE_ACTION_GROUP,
+		                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY |
 		                            G_PARAM_STATIC_STRINGS);
 		g_object_class_install_properties(object_class, N_PROPS, pspecs);
 	}

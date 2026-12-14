@@ -10,8 +10,6 @@
 
 #include "appmenu-gtk-action-group.h"
 #include "appmenu-gtk-menu-shell.h"
-#include "gio/gmenu.h"
-#include "gio/gmenumodel.h"
 
 #include <string.h>
 
@@ -554,11 +552,28 @@ static void unity_gtk_action_group_constructed(GObject *object)
 	G_OBJECT_CLASS(unity_gtk_action_group_parent_class)->constructed(object);
 }
 
+static void unity_gtk_action_group_get_property(GObject *object, guint id, GValue *value,
+                                                GParamSpec *pspec)
+{
+	UnityGtkActionGroup *group = UNITY_GTK_ACTION_GROUP(object);
+	g_autoptr(GtkWidget) existing = NULL;
+
+	if (id != PROP_WIDGET)
+	{
+		G_OBJECT_WARN_INVALID_PROPERTY_ID(object, id, pspec);
+		return;
+	}
+
+	existing = g_weak_ref_get(&group->host);
+	if (existing)
+		g_value_set_object(value, existing);
+}
+
 static void unity_gtk_action_group_set_property(GObject *object, guint id, const GValue *value,
                                                 GParamSpec *pspec)
 {
 	UnityGtkActionGroup *group = UNITY_GTK_ACTION_GROUP(object);
-	GtkWidget *existing;
+	g_autoptr(GtkWidget) existing = NULL;
 	GtkWidget *w;
 
 	if (id != PROP_WIDGET)
@@ -571,11 +586,8 @@ static void unity_gtk_action_group_set_property(GObject *object, guint id, const
 	g_return_if_fail(GTK_IS_WIDGET(w));
 
 	existing = g_weak_ref_get(&group->host);
-	if (existing != NULL)
-	{
-		g_object_unref(existing);
+	if (existing)
 		return; /* construct-only: first value wins */
-	}
 
 	g_weak_ref_set(&group->host, w);
 	g_signal_connect(w, "destroy", G_CALLBACK(on_host_destroyed), group);
@@ -604,13 +616,14 @@ static void unity_gtk_action_group_class_init(UnityGtkActionGroupClass *klass)
 	GObjectClass *object_class = G_OBJECT_CLASS(klass);
 	static GParamSpec *pspecs[N_PROPS];
 
+	object_class->get_property = unity_gtk_action_group_get_property;
 	object_class->set_property = unity_gtk_action_group_set_property;
 	object_class->constructed  = unity_gtk_action_group_constructed;
 	object_class->dispose      = unity_gtk_action_group_dispose;
 
 	pspecs[PROP_WIDGET] =
 	    g_param_spec_object("widget", NULL, NULL, GTK_TYPE_WIDGET,
-	                        G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
+	                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 	g_object_class_install_properties(object_class, N_PROPS, pspecs);
 }
 
