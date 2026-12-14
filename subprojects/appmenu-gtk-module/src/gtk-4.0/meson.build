@@ -27,7 +27,7 @@ gtk4_parser_lib = static_library(
 
 
 gtk4_module = shared_module(
-    'appmenu-gtk4-module', config_sources + common_gtk_sources + gtk4_module_sources,
+    'appmenu-gtk4-module', config_sources, common_gtk_sources, gtk4_module_sources, kwin_sources,
     dependencies: [gtk4, wayland_dep, importer_dep],
     include_directories: [appmenu_inc, gtk4_parser_inc],
     link_with: gtk4_parser_lib,

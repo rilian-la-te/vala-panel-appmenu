@@ -8,7 +8,11 @@
 
 #include <appmenu-gtk-action-group.h>
 #include <exporter.h>
+#if GTK_MAJOR_VERSION == 4
+#include <gdk/wayland/gdkwayland.h>
+#else
 #include <gdk/gdkwayland.h>
+#endif
 #include <wayland-client.h>
 
 extern bool wl_has(const char *interface);
@@ -69,7 +73,11 @@ static struct org_kde_kwin_appmenu_manager *get_kwin_manager(void)
 static void on_window_map(GtkWidget *w, GObject *exporter)
 {
 	struct org_kde_kwin_appmenu_manager *manager = get_kwin_manager();
+#if GTK_MAJOR_VERSION == 4
+	struct wl_surface *wl_surface = gdk_wayland_surface_get_wl_surface(gtk_native_get_surface(gtk_widget_get_native(w)));
+#else
 	struct wl_surface *wl_surface = gdk_wayland_window_get_wl_surface(gtk_widget_get_window(w));
+#endif
 	g_autofree char *bus          = NULL;
 	g_autofree char *path         = NULL;
 	g_object_get(exporter, "bus-name", &bus, "object-path", &path, NULL);
@@ -97,7 +105,6 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 	char *unique_bus_name;
 	char *object_path;
 
-	GdkWindow *gdk_win;
 	struct wl_surface *wl_surface;
 	struct org_kde_kwin_appmenu *appmenu;
 	struct org_kde_kwin_appmenu_manager *manager = get_kwin_manager();
@@ -109,10 +116,15 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 	connection      = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, NULL);
 	unique_bus_name = g_strdup(g_dbus_connection_get_unique_name(connection));
 
-	gdk_win     = gtk_widget_get_window(GTK_WIDGET(window));
 	application = gtk_window_get_application(window);
 
+#if GTK_MAJOR_VERSION == 4
+	GdkSurface *gdk_win = gtk_native_get_surface(gtk_widget_get_native(GTK_WIDGET(window)));
+	window_data->action_group = G_ACTION_GROUP(unity_gtk_action_group_new(GTK_WIDGET(window)));
+#else
+	GdkWindow *gdk_win = gtk_widget_get_window(GTK_WIDGET(window));
 	window_data->action_group = G_ACTION_GROUP(unity_gtk_action_group_new(G_ACTION_GROUP(NULL)));
+#endif
 	GMenuModel *old_menu_model = NULL;
 
 	if (GTK_IS_APPLICATION(application))
@@ -142,6 +154,9 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 	                                    unique_bus_name,
 	                                    object_path));
 
+#if GTK_MAJOR_VERSION == 4
+	wl_surface = gdk_wayland_surface_get_wl_surface(gdk_win);
+#else
 	g_autofree const gchar **prefixes = gtk_widget_list_action_prefixes(GTK_WIDGET(window));
 	if (prefixes)
 	{
@@ -159,6 +174,7 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 	}
 
 	wl_surface = gdk_wayland_window_get_wl_surface(gdk_win);
+#endif
 
 	if (manager != NULL && wl_surface != NULL)
 	{
@@ -185,11 +201,20 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 static bool is_applicable(GtkWindow *window)
 {
 	g_return_val_if_fail(GTK_IS_WINDOW(window), false);
+#if GTK_MAJOR_VERSION == 4
+	GtkNative* nt = gtk_widget_get_native(GTK_WIDGET(window));
+	GdkSurface *gdk_win = gtk_native_get_surface(nt);
+	if (!gdk_win)
+		return false;
+	if (!GDK_IS_WAYLAND_SURFACE(gdk_win))
+		return false;
+#else
 	GdkWindow *gdk_win = gtk_widget_get_window((GtkWidget *)window);
 	if (!gdk_win)
 		return false;
 	if (!GDK_IS_WAYLAND_WINDOW(gdk_win))
 		return false;
+#endif
 	return wl_has(org_kde_kwin_appmenu_manager_interface.name);
 }
 

@@ -43,12 +43,11 @@ x11_sources = files(
 )
 
 if wayland_requested
-    wl_sources = files(
-        'platform-gtk-shell.c',
-        'platform-kwin.c'
-    )
+    gtk_shell_sources = files('platform-gtk-shell.c')
+    kwin_sources = files('platform-kwin.c')
 else
-    wl_sources = []
+    gtk_shell_sources = []
+    kwin_sources = []
 endif
 
 if build_gtk2
