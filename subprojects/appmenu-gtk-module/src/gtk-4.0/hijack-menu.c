@@ -1,49 +1,29 @@
-/*
- * appmenu-gtk-module
- * Copyright 2012 Canonical Ltd.
- * Copyright (C) 2015-2017 Konstantin Pugin <ria.freelander@gmail.com>
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
- * Authors: Ryan Lortie <desrt@desrt.ca>
- *          William Hua <william.hua@canonical.com>
- *          Konstantin Pugin <ria.freelander@gmail.com>
- *          Lester Carballo Perez <lestcape@gmail.com>
- */
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+
 
 #include <glib-object.h>
 #include <glib.h>
 #include <gtk/gtk.h>
 
-#include <appmenu-gtk-menu-shell.h>
+#include "appmenu-gtk-menu-shell.h"
 
-#include "hijack-menu.h"
 #include "menu-shell-data.h"
 #include "platform.h"
 #include "support.h"
 #include "window-data-priv.h"
 #include "window-data.h"
 
-static void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkMenuShell *menu_shell)
+static void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkPopoverMenuBar *menu_shell)
 {
 	WindowData *window_data;
 	MenuShellData *menu_shell_data;
+	GMenuModel* source;
 
 	g_return_if_fail(GTK_IS_WINDOW(window));
-	g_return_if_fail(GTK_IS_MENU_SHELL(menu_shell));
+	g_return_if_fail(GTK_IS_POPOVER_MENU_BAR(menu_shell));
 
 	menu_shell_data = gtk_menu_shell_get_menu_shell_data(GTK_WIDGET(menu_shell));
+	source = gtk_popover_menu_bar_get_menu_model(menu_shell);
 
 	g_warn_if_fail(window == menu_shell_data->window);
 
@@ -57,18 +37,14 @@ static void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkMenuShell *me
 		if (window_data->old_model != NULL)
 			i++;
 
-		for (iter = window_data->menus; iter != NULL; iter = g_slist_next(iter), i++)
-			if (GTK_MENU_SHELL(unity_gtk_menu_shell_get_widget(iter->data)) ==
-			    menu_shell)
+		for (iter = window_data->menus; iter != NULL; iter = g_slist_next(iter))
+			if (G_MENU_MODEL(unity_gtk_menu_shell_get_source(iter->data)) ==
+				source)
 				break;
 
 		if (iter != NULL)
 		{
 			g_menu_remove(window_data->menu_model, i);
-
-			unity_gtk_action_group_disconnect_shell(UNITY_GTK_ACTION_GROUP(
-			                                            window_data->action_group),
-			                                        iter->data);
 
 			g_object_unref(iter->data);
 
@@ -79,14 +55,16 @@ static void gtk_window_disconnect_menu_shell(GtkWindow *window, GtkMenuShell *me
 	}
 }
 
-static void gtk_window_connect_menu_shell(GtkWindow *window, GtkMenuShell *menu_shell)
+static void gtk_window_connect_menu_shell(GtkWindow *window, GtkPopoverMenuBar *menu_shell)
 {
 	MenuShellData *menu_shell_data;
+	GMenuModel* source;
 
 	g_return_if_fail(GTK_IS_WINDOW(window));
-	g_return_if_fail(GTK_IS_MENU_SHELL(menu_shell));
+	g_return_if_fail(GTK_IS_POPOVER_MENU_BAR(menu_shell));
 
 	menu_shell_data = gtk_menu_shell_get_menu_shell_data(GTK_WIDGET(menu_shell));
+	source = gtk_popover_menu_bar_get_menu_model(menu_shell);
 
 	if (window != menu_shell_data->window)
 	{
@@ -102,23 +80,19 @@ static void gtk_window_connect_menu_shell(GtkWindow *window, GtkMenuShell *menu_
 			GSList *iter;
 
 			for (iter = window_data->menus; iter != NULL; iter = g_slist_next(iter))
-				if (GTK_MENU_SHELL(unity_gtk_menu_shell_get_widget(iter->data)) ==
-				    menu_shell)
+				if (G_MENU_MODEL(unity_gtk_menu_shell_get_source(iter->data)) ==
+				    source)
 					break;
 
 			if (iter == NULL)
 			{
 				UnityGtkMenuShell *shell =
-				    unity_gtk_menu_shell_new(GTK_WIDGET(menu_shell));
-
-				unity_gtk_action_group_connect_shell(UNITY_GTK_ACTION_GROUP(
-				                                         window_data->action_group),
-				                                     shell);
+				    unity_gtk_menu_shell_new(UNITY_GTK_ACTION_GROUP(window_data->action_group), source);
 
 				g_menu_append_section(window_data->menu_model, NULL,
 				                      G_MENU_MODEL(shell));
 
-				window_data->menus = g_slist_append(window_data->menus, shell);
+				window_data->menus = g_slist_append(window_data->menus, source);
 			}
 		}
 
@@ -144,17 +118,17 @@ static void (*pre_hijacked_menu_bar_measure)(GtkWidget *widget, GtkOrientation o
 
 static void hijacked_menu_bar_realize(GtkWidget *widget)
 {
-	GtkWidget *window;
+	GtkRoot *window;
 
 	g_return_if_fail(GTK_IS_POPOVER_MENU_BAR(widget));
 
 	if (pre_hijacked_menu_bar_realize != NULL)
 		(*pre_hijacked_menu_bar_realize)(widget);
 
-	window = gtk_widget_get_toplevel(widget);
+	window = gtk_widget_get_root(widget);
 
 	if (GTK_IS_WINDOW(window))
-		gtk_window_connect_menu_shell((GtkWindow *)window, (GtkMenuShell *)widget);
+		gtk_window_connect_menu_shell((GtkWindow *)window, GTK_POPOVER_MENU_BAR(widget));
 
 	gtk_widget_connect_settings(widget);
 }
@@ -172,7 +146,7 @@ static void hijacked_menu_bar_unrealize(GtkWidget *widget)
 
 	if (menu_shell_data != NULL && menu_shell_data_has_window(menu_shell_data))
 		gtk_window_disconnect_menu_shell(menu_shell_data_get_window(menu_shell_data),
-		                                 (GtkMenuShell *)widget);
+		                                 GTK_POPOVER_MENU_BAR(widget));
 
 	if (pre_hijacked_menu_bar_unrealize != NULL)
 		pre_hijacked_menu_bar_unrealize(widget);
@@ -238,7 +212,8 @@ G_GNUC_INTERNAL void hijack_menu_bar_class_vtable(GType type)
 		return;
 
 	/* This fixes lp:1113008. */
-	widget_class->hierarchy_changed = NULL;
+	widget_class->root = NULL;
+	widget_class->unroot = NULL;
 
 	if (widget_class->realize == pre_hijacked_menu_bar_realize)
 		widget_class->realize = hijacked_menu_bar_realize;
@@ -277,7 +252,7 @@ G_GNUC_INTERNAL void store_pre_hijacked_menu_bar()
 	}
 
 	/* intercept size request and allocate vcalls on GtkMenuBar (for hiding) */
-	widget_class = g_type_class_ref(GTK_TYPE_MENU_BAR);
+	widget_class = g_type_class_ref(GTK_TYPE_POPOVER_MENU_BAR);
 	if (widget_class != NULL)
 	{
 		pre_hijacked_menu_bar_realize       = widget_class->realize;

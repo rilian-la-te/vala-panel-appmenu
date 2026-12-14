@@ -48,6 +48,11 @@ UnityGtkMenuShell *unity_gtk_menu_shell_new(UnityGtkActionGroup *group, GMenuMod
 	                    "action-group", group, NULL);
 }
 
+GMenuModel* unity_gtk_menu_shell_get_source(UnityGtkMenuShell* self)
+{
+	return self->source;
+}
+
 /* ------------------------------------------------------------------ *
  * GMenuModel vfuncs
  * ------------------------------------------------------------------ */

@@ -15,4 +15,5 @@ G_DECLARE_FINAL_TYPE(UnityGtkMenuShell, unity_gtk_menu_shell,
  * and hands out proxy models instead of the child models of @source. */
 G_GNUC_INTERNAL UnityGtkMenuShell *
 unity_gtk_menu_shell_new(UnityGtkActionGroup *group, GMenuModel *source);
+GMenuModel* unity_gtk_menu_shell_get_source(UnityGtkMenuShell* self);
 G_END_DECLS
