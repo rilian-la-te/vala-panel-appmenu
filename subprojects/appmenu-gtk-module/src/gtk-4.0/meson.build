@@ -9,7 +9,8 @@ gtk4_action_group_sources = files(
 )
 
 gtk4_module_sources = files(
-    'hijack-menu.c'
+    'hijack-menu.c',
+    'appmenu-gtk-module.c'
 )
 
 loader_mod = shared_module(
