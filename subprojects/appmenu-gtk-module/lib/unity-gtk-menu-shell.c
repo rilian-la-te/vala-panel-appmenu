@@ -566,9 +566,15 @@ static void unity_gtk_menu_shell_handle_item_active(UnityGtkMenuShell *shell,
 		else if (unity_gtk_menu_item_is_check(item))
 		{
 			gboolean active = unity_gtk_menu_item_is_active(item);
-			GVariant *state = g_variant_new_boolean(active);
-
-			g_action_group_action_state_changed(action_group, action->name, state);
+			if (unity_gtk_menu_item_get_draw_as_radio(item))
+			{
+				g_action_group_action_state_changed(action_group,
+													action->name,
+													g_variant_new_string(
+														active ? action->name : ""));
+			}
+			else
+				g_action_group_action_state_changed(action_group, action->name, g_variant_new_boolean(active));
 		}
 	}
 }
