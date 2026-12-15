@@ -327,6 +327,11 @@ namespace Appmenu
             } catch (Error e) {
                 critical("Wayfire backend init failed: %s", e.message);
             }
+            Idle.add(() => {
+                if (wayfire != null)
+                    wayfire.list_views();
+                return false;
+            });
         }
 
         public override void update_helper()
@@ -463,17 +468,29 @@ namespace Appmenu
                 return;
 
             bool has_toplevel = false;
+            Json.Object? focused_view = null;
             views.foreach_element((arr, index, node) => {
                 var view = node.get_object();
                 string role = view.has_member("role") ? view.get_string_member("role") : "";
                 bool mapped = view.has_member("mapped") ? view.get_boolean_member("mapped") : false;
                 bool minimized = view.has_member("minimized") ? view.get_boolean_member("minimized") : false;
-
+                bool focused = view.has_member("activated") ? view.get_boolean_member("activated") : false;
                 // Exclude layer-shell ("desktop-environment"), unmapped, and minimized windows
                 if (role == "toplevel" && mapped && !minimized) {
                     has_toplevel = true;
                 }
+                if(focused)
+                    focused_view = view;
             });
+
+            if(focused_view != null) {
+                int id = (int)focused_view.get_int_member("id");
+                int pid = focused_view.has_member("pid") ? (int)focused_view.get_int_member("pid") : -1;
+                string title = focused_view.has_member("title") ? focused_view.get_string_member("title") : "";
+                string app_id = focused_view.has_member("app-id") ? focused_view.get_string_member("app-id") : "";
+                on_view_focused(id, title, app_id, pid);
+                return;
+            }
 
             type = has_toplevel ? ModelType.NONE : ModelType.DESKTOP;
             update_helper();
