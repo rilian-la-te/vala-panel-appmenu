@@ -37,6 +37,7 @@ names = [
     'init-finished',
     'radio-source',
     'radio-target',
+    'radio-widget-frozen',
     'dynamic-bypass',
     'importer-churn',
     'regular-activate'

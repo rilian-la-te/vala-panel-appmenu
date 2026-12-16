@@ -408,6 +408,20 @@ static void unity_gtk_menu_item_handle_item_notify(GObject *object, GParamSpec *
 		unity_gtk_menu_shell_handle_item_notify(parent_shell, item, name);
 }
 
+/* Gtk2/3 GtkRadioMenuItem bug when driven only by set_active like deadbeef */
+static void unity_gtk_menu_item_handle_radio_activate(GtkMenuItem  *menu_item,
+                                                     gpointer      user_data)
+{
+	UnityGtkMenuItem *item = UNITY_GTK_MENU_ITEM(user_data);
+	UnityGtkMenuShell *parent_shell = item->parent_shell;
+
+	if (!parent_shell)
+		return;
+
+	if (unity_gtk_menu_item_is_radio(item))
+		unity_gtk_menu_shell_handle_item_notify(parent_shell, item, g_intern_static_string("active"));
+}
+
 static void unity_gtk_menu_item_handle_label_notify(GObject *object, GParamSpec *pspec,
                                                     gpointer user_data)
 {
@@ -575,6 +589,11 @@ static void unity_gtk_menu_item_set_menu_item(UnityGtkMenuItem *item, GtkMenuIte
 			                 "notify",
 			                 G_CALLBACK(unity_gtk_menu_item_handle_item_notify),
 			                 item);
+			if (GTK_IS_RADIO_MENU_ITEM(menu_item))
+				g_signal_connect(menu_item,
+				                 "activate",
+				                 G_CALLBACK(unity_gtk_menu_item_handle_radio_activate),
+				                 item);
 			g_signal_connect(menu_item,
 			                 "add",
 			                 G_CALLBACK(unity_gtk_menu_item_handle_add_or_remove),
