@@ -23,6 +23,9 @@ void test_func(void)
 	CHECK(&e,
 	      "radio/i2s/initial-large-unselected",
 	      radio_state_is(e.imported_actions, large_act, DBUS_MENU_ACTION_RADIO_UNSELECTED));
+	CHECK(&e,
+	      "radio/i2s/initial-small-selected",
+	      radio_state_is(e.imported_actions, small_act, DBUS_MENU_ACTION_RADIO_SELECTED));
 
 	g_action_group_activate_action(e.imported_actions,
 	                               large_act,
@@ -44,6 +47,37 @@ void test_func(void)
 	CHECK(&e,
 	      "radio/i2s/after-small-unselected",
 	      radio_state_is(e.imported_actions, small_act, DBUS_MENU_ACTION_RADIO_UNSELECTED));
+
+	/* 3) the untouched member must keep reporting its own "-"; a change on
+	 * one member must not produce a second "" event */
+	CHECK(&e,
+	      "radio/i2s/stay-large-selected",
+	      radio_state_is(e.imported_actions, large_act, DBUS_MENU_ACTION_RADIO_SELECTED));
+	CHECK(&e,
+	      "radio/i2s/stay-small-unselected",
+	      radio_state_is(e.imported_actions, small_act, DBUS_MENU_ACTION_RADIO_UNSELECTED));
+
+	/* 4) drive the radio back from the *source* side and check both members
+	 * again: Small becomes "+" and Large must follow to "-" even though it
+	 * was never activated from the imported side. */
+	g_action_group_activate_action(G_ACTION_GROUP(e.actions),
+	                               "size",
+	                               g_variant_new_string("small"));
+	settle(300);
+
+	GVariant *back = g_action_group_get_action_state(G_ACTION_GROUP(e.actions), "size");
+	CHECK(&e,
+	      "radio/i2s/src-small",
+	      back && g_strcmp0(g_variant_get_string(back, NULL), "small") == 0);
+	if (back)
+		g_variant_unref(back);
+
+	CHECK(&e,
+	      "radio/i2s/back-small-selected",
+	      radio_state_is(e.imported_actions, small_act, DBUS_MENU_ACTION_RADIO_SELECTED));
+	CHECK(&e,
+	      "radio/i2s/back-large-unselected",
+	      radio_state_is(e.imported_actions, large_act, DBUS_MENU_ACTION_RADIO_UNSELECTED));
 
 	g_free(small_act);
 	g_free(large_act);
