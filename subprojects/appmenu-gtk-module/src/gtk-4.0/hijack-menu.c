@@ -92,7 +92,7 @@ static void gtk_window_connect_menu_shell(GtkWindow *window, GtkPopoverMenuBar *
 				g_menu_append_section(window_data->menu_model, NULL,
 				                      G_MENU_MODEL(shell));
 
-				window_data->menus = g_slist_append(window_data->menus, source);
+				window_data->menus = g_slist_append(window_data->menus, shell);
 			}
 		}
 
@@ -100,9 +100,9 @@ static void gtk_window_connect_menu_shell(GtkWindow *window, GtkPopoverMenuBar *
 	}
 }
 
-static void (*pre_hijacked_menu_bar_realize)(GtkWidget *widget);
+static void (*pre_hijacked_menu_bar_map)(GtkWidget *widget);
 
-static void (*pre_hijacked_menu_bar_unrealize)(GtkWidget *widget);
+static void (*pre_hijacked_menu_bar_unmap)(GtkWidget *widget);
 
 static void (*pre_hijacked_widget_size_allocate)(GtkWidget *widget, int width, int height,
                                                  int baseline);
@@ -116,14 +116,11 @@ static void (*pre_hijacked_menu_bar_measure)(GtkWidget *widget, GtkOrientation o
                                              int for_size, int *minimum, int *natural,
                                              int *minimum_baseline, int *natural_baseline);
 
-static void hijacked_menu_bar_realize(GtkWidget *widget)
+static void hijacked_menu_bar_map(GtkWidget *widget)
 {
 	GtkRoot *window;
 
 	g_return_if_fail(GTK_IS_POPOVER_MENU_BAR(widget));
-
-	if (pre_hijacked_menu_bar_realize != NULL)
-		(*pre_hijacked_menu_bar_realize)(widget);
 
 	window = gtk_widget_get_root(widget);
 
@@ -131,9 +128,12 @@ static void hijacked_menu_bar_realize(GtkWidget *widget)
 		gtk_window_connect_menu_shell((GtkWindow *)window, GTK_POPOVER_MENU_BAR(widget));
 
 	gtk_widget_connect_settings(widget);
+
+	if (pre_hijacked_menu_bar_map != NULL)
+		(*pre_hijacked_menu_bar_map)(widget);
 }
 
-static void hijacked_menu_bar_unrealize(GtkWidget *widget)
+static void hijacked_menu_bar_unmap(GtkWidget *widget)
 {
 	MenuShellData *menu_shell_data;
 
@@ -148,8 +148,8 @@ static void hijacked_menu_bar_unrealize(GtkWidget *widget)
 		gtk_window_disconnect_menu_shell(menu_shell_data_get_window(menu_shell_data),
 		                                 GTK_POPOVER_MENU_BAR(widget));
 
-	if (pre_hijacked_menu_bar_unrealize != NULL)
-		pre_hijacked_menu_bar_unrealize(widget);
+	if (pre_hijacked_menu_bar_unmap != NULL)
+		pre_hijacked_menu_bar_unmap(widget);
 }
 
 static void hijacked_menu_bar_size_allocate(GtkWidget *widget, int width, int height, int baseline)
@@ -211,15 +211,11 @@ G_GNUC_INTERNAL void hijack_menu_bar_class_vtable(GType type)
 	if (widget_class == NULL)
 		return;
 
-	/* This fixes lp:1113008. */
-	widget_class->root = NULL;
-	widget_class->unroot = NULL;
+	if (widget_class->map == pre_hijacked_menu_bar_map)
+		widget_class->map = hijacked_menu_bar_map;
 
-	if (widget_class->realize == pre_hijacked_menu_bar_realize)
-		widget_class->realize = hijacked_menu_bar_realize;
-
-	if (widget_class->unrealize == pre_hijacked_menu_bar_unrealize)
-		widget_class->unrealize = hijacked_menu_bar_unrealize;
+	if (widget_class->unmap == pre_hijacked_menu_bar_unmap)
+		widget_class->unmap = hijacked_menu_bar_unmap;
 
 	if (widget_class->size_allocate == pre_hijacked_menu_bar_size_allocate)
 		widget_class->size_allocate = hijacked_menu_bar_size_allocate;
@@ -255,8 +251,8 @@ G_GNUC_INTERNAL void store_pre_hijacked_menu_bar()
 	widget_class = g_type_class_ref(GTK_TYPE_POPOVER_MENU_BAR);
 	if (widget_class != NULL)
 	{
-		pre_hijacked_menu_bar_realize       = widget_class->realize;
-		pre_hijacked_menu_bar_unrealize     = widget_class->unrealize;
+		pre_hijacked_menu_bar_map       = widget_class->map;
+		pre_hijacked_menu_bar_unmap     = widget_class->unmap;
 		pre_hijacked_menu_bar_size_allocate = widget_class->size_allocate;
 		pre_hijacked_menu_bar_measure       = widget_class->measure;
 		pre_hijacked_menu_bar_snapshot      = widget_class->snapshot;

@@ -7,6 +7,7 @@
 #include "platform.h"
 
 #include <appmenu-gtk-action-group.h>
+#include <appmenu-gtk-menu-shell.h>
 #include <exporter.h>
 #if GTK_MAJOR_VERSION == 4
 #include <gdk/wayland/gdkwayland.h>
@@ -136,10 +137,14 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 		old_menu_model = gtk_application_get_menubar(application);
 		if (old_menu_model != NULL && g_menu_model_get_n_items(old_menu_model) != 0)
 		{
+#if GTK_MAJOR_VERSION == 4
+			window_data->old_model = G_MENU_MODEL(unity_gtk_menu_shell_new(UNITY_GTK_ACTION_GROUP(window_data->action_group), old_menu_model));
+#else
 			window_data->old_model = G_MENU_MODEL(g_object_ref(old_menu_model));
+#endif
 			g_menu_append_section(window_data->menu_model,
 			                      NULL,
-			                      G_MENU_MODEL(old_menu_model));
+			                      G_MENU_MODEL(window_data->old_model));
 		}
 	}
 	else

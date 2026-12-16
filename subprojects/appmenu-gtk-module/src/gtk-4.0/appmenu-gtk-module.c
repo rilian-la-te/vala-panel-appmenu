@@ -42,6 +42,7 @@ void gtk_module_init(void)
 		watch_registrar_dbus();
 		store_pre_hijacked_window();
 		store_pre_hijacked_menu_bar();
+		hijack_window_class_vtable(GTK_TYPE_APPLICATION_WINDOW);
 		hijack_menu_bar_class_vtable(GTK_TYPE_POPOVER_MENU_BAR);
 	}
 }
