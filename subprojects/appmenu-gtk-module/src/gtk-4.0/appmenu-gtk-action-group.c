@@ -68,7 +68,7 @@ static int find_submenu_id_by_label(GMenuModel *model, const gchar *target_label
 		g_autofree char *label = NULL;
 		gboolean has_label =
 		    g_menu_model_get_item_attribute(model, i, G_MENU_ATTRIBUTE_LABEL, "s", &label);
-		GMenuModel *submenu = g_menu_model_get_item_link(model, i, G_MENU_LINK_SUBMENU);
+		GMenuModel* submenu = g_menu_model_get_item_link(model, i, G_MENU_LINK_SUBMENU);
 		if (submenu)
 		{
 			if (has_label && g_strcmp0(label, target_label) == 0)
