@@ -537,6 +537,24 @@ enum
 	N_PROPS
 };
 
+static void unity_gtk_action_group_focus_widget(GObject *h, GParamSpec *pspec, void *user_data)
+{
+	UnityGtkActionGroup *self = user_data;
+	g_autoptr(GtkWidget) w    = NULL;
+	g_autoptr(GtkWidget) host = g_weak_ref_get(&self->host);
+	g_object_get(h, "focus-widget", &w, NULL);
+	GtkWidget *target = w ? w : host;
+
+	if (gtk_widget_get_parent(self->popover) == target)
+		return;
+
+	if (gtk_widget_get_parent(self->popover) != NULL)
+		gtk_widget_unparent(self->popover);
+
+	if (target)
+		gtk_widget_set_parent(self->popover, target);
+}
+
 static void unity_gtk_action_group_constructed(GObject *object)
 {
 	UnityGtkActionGroup *self = UNITY_GTK_ACTION_GROUP(object);
@@ -547,7 +565,17 @@ static void unity_gtk_action_group_constructed(GObject *object)
 		self->popover = gtk_popover_menu_new_from_model(G_MENU_MODEL(self->model));
 		gtk_widget_set_visible(self->popover, false);
 		g_object_ref_sink(self->popover);
-		gtk_widget_set_parent(self->popover, host);
+		GParamSpec *pspec =
+		    g_object_class_find_property(G_OBJECT_GET_CLASS(host), "focus-widget");
+		if (pspec && G_PARAM_SPEC_VALUE_TYPE(pspec) == GTK_TYPE_WIDGET)
+		{
+			g_signal_connect_object(host, "notify::focus-widget",
+			                        G_CALLBACK(unity_gtk_action_group_focus_widget),
+			                        self, G_CONNECT_DEFAULT);
+			unity_gtk_action_group_focus_widget(G_OBJECT(host), pspec, self);
+		}
+		else
+			gtk_widget_set_parent(self->popover, host);
 	}
 	G_OBJECT_CLASS(unity_gtk_action_group_parent_class)->constructed(object);
 }
