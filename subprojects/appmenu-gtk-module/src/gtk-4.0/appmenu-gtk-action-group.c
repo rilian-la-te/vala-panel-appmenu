@@ -492,11 +492,11 @@ static void monitor_action_group_activate_action(GActionGroup *action_group,
 {
 	UnityGtkActionGroup *self   = UNITY_GTK_ACTION_GROUP(action_group);
 	struct _UnityGtkAction *act = g_hash_table_lookup(self->entries, action_name);
-	g_autoptr(GtkWidget) host   = g_weak_ref_get(&self->host);
+	GtkWidget *main_widget = unity_gtk_action_get_main_widget(act);
 
-	if (!act || !host)
+	if (!act || !main_widget)
 		return;
-	gtk_widget_activate_action_variant(host, act->unmangled, parameter);
+	gtk_widget_activate_action_variant(main_widget, act->unmangled, parameter);
 }
 
 static void unity_gtk_action_group_change_action_state(GActionGroup *action_group,
