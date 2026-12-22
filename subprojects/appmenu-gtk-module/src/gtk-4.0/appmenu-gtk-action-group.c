@@ -86,7 +86,6 @@ struct _UnityGtkAction
 	GMenu *submenu;
 	GVariantType *state_type;
 	GVariant *state;
-	GVariant *pending_state;
 	GListModel *widgets;
 	bool missing;
 	bool enabled;
@@ -238,6 +237,23 @@ static bool check_missing_item_in_batch(struct _UnityGtkAction *self, GListModel
 	return false;
 }
 
+static void connect_widgets(struct _UnityGtkAction *self, GListModel *list, int start,
+                                        int end)
+{
+	g_autofree char *missing_label = g_strdup_printf("%s+missing", self->unmangled);
+	g_autofree char *encoded       = unity_gtk_action_encode_for_label(missing_label);
+	for (int i = start; i < end; i++)
+	{
+		g_autofree char *text  = NULL;
+		g_autoptr(GtkWidget) w = g_list_model_get_item(list, i);
+		g_object_get(G_OBJECT(w), "text", &text, NULL);
+		if (text && g_str_equal(text, encoded))
+			continue;
+		if (!g_signal_handler_find(w, G_SIGNAL_MATCH_FUNC, 0, 0, NULL, unity_gtk_action_widget_notify, NULL)) 
+			g_signal_connect(w, "notify", G_CALLBACK(unity_gtk_action_widget_notify), self);
+	}
+}
+
 static void state_type(struct _UnityGtkAction *self)
 {
 	GtkWidget *main_widget = unity_gtk_action_get_main_widget(self);
@@ -262,9 +278,11 @@ static void unity_gtk_action_widgets_changed(GListModel *list, guint pos, guint 
 {
 	struct _UnityGtkAction *self = (struct _UnityGtkAction *)data;
 	bool missing                 = self->missing;
-	if (added)
+	if (added) {
 		self->missing =
 		    self->missing && !check_missing_item_in_batch(self, list, pos, added + pos);
+		connect_widgets(self, list, pos, added + pos);
+	}
 	else
 		self->missing =
 		    !check_missing_item_in_batch(self, list, 0, g_list_model_get_n_items(list));
@@ -277,12 +295,6 @@ static void unity_gtk_action_widgets_changed(GListModel *list, guint pos, guint 
 	}
 }
 
-static void unity_gtk_action_connect_button(struct _UnityGtkAction *self, GVariant *state)
-{
-	GtkWidget *button = unity_gtk_action_get_widget_by_state(self, state);
-	g_signal_connect(button, "notify", G_CALLBACK(unity_gtk_action_widget_notify), self);
-}
-
 static void unity_gtk_action_connect_widgets(struct _UnityGtkAction *self)
 {
 	GtkWidget *main_button = unity_gtk_action_get_main_widget(self);
@@ -290,17 +302,12 @@ static void unity_gtk_action_connect_widgets(struct _UnityGtkAction *self)
 	self->widgets          = gtk_widget_observe_children(main_box);
 	self->enabled          = gtk_widget_get_sensitive(GTK_WIDGET(main_button));
 	g_signal_connect(main_button, "notify", G_CALLBACK(unity_gtk_action_widget_notify), self);
+	connect_widgets(self, self->widgets, 0, g_list_model_get_n_items(self->widgets));
 	g_signal_connect(self->widgets, "items-changed",
 	                 G_CALLBACK(unity_gtk_action_widgets_changed), self);
 	state_type(self);
 }
 
-static void connect_btn(struct _UnityGtkAction *self)
-{
-	if(self->pending_state)
-		unity_gtk_action_connect_button(self, self->pending_state);
-	g_clear_pointer(&self->pending_state, g_variant_unref);
-}
 
 static void unity_gtk_action_add_state(struct _UnityGtkAction *self, GVariant *state)
 {
@@ -309,9 +316,6 @@ static void unity_gtk_action_add_state(struct _UnityGtkAction *self, GVariant *s
 	g_autoptr(GMenuItem) item = g_menu_item_new(encoded, self->unmangled);
 	g_menu_item_set_attribute_value(item, G_MENU_ATTRIBUTE_TARGET, state);
 	g_menu_append_item(self->submenu, item);
-	g_clear_pointer(&self->pending_state, g_variant_unref);
-	self->pending_state = state;
-	g_idle_add_once((GSourceOnceFunc)connect_btn, self);
 }
 
 static void unity_gtk_action_change_action_state(struct _UnityGtkAction *self, GVariant *state_ref)
@@ -393,7 +397,6 @@ static void unity_gtk_action_free(struct _UnityGtkAction *self)
 		g_menu_remove(self->group->model, submenu_id);
 	g_free(self->unmangled);
 	g_object_unref(self->submenu);
-	g_clear_pointer(&self->pending_state, g_variant_unref);
 	g_clear_pointer(&self->state, g_variant_unref);
 	g_free(self);
 }
