@@ -429,29 +429,29 @@ G_GNUC_INTERNAL DBusMenuUpdaterFlags dbus_menu_item_update_props(DBusMenuItem *i
 			{
 				g_autoptr(GBytes) bytes = g_variant_get_data_as_bytes(value);
 				g_autoptr(GIcon) icon = g_bytes_icon_new(bytes);
-				GVariant *value       = g_icon_serialize(icon);
+				g_autoptr(GVariant) val       = g_icon_serialize(icon);
 				properties_is_updated |=
                     attr_update_checked(item,
 				                                       G_MENU_ATTRIBUTE_ICON,
-				                                       value);
+				                                       val);
 				properties_is_updated |=
                     attr_update_checked(item,
 				                                       G_MENU_ATTRIBUTE_VERB_ICON,
-				                                       value);
+				                                       val);
 			}
 		}
 		else if (g_strcmp0(prop, DBUS_MENU_PROP_ICON_NAME) == 0)
 		{
 			g_autoptr(GIcon) icon =
 			    g_themed_icon_new(g_variant_get_string(value, NULL));
-			GVariant *value             = g_icon_serialize(icon);
+			g_autoptr(GVariant) val             = g_icon_serialize(icon);
 			g_autoptr(GVariant) boolvar = g_variant_new_boolean(true);
 			properties_is_updated |=
-                attr_update_checked(item, G_MENU_ATTRIBUTE_ICON, value);
+                attr_update_checked(item, G_MENU_ATTRIBUTE_ICON, val);
 			properties_is_updated |=
                 attr_update_checked(item,
 			                                       G_MENU_ATTRIBUTE_VERB_ICON,
-			                                       value);
+			                                       val);
 			properties_is_updated |=
                 attr_update_checked(item, HAS_ICON_NAME, g_variant_ref_sink(boolvar));
 		}
