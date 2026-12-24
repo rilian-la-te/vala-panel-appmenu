@@ -53,6 +53,7 @@ G_GNUC_INTERNAL void test_func(void)
 	Fixture f;
 	fixture_setup(&f, G_MENU_MODEL(root), trigger_group);
 	GString *errors = g_string_new(NULL);
+	test_wait();
 
 	gboolean ok = compare_and_check_actions(&f, errors);
 	if (!ok)

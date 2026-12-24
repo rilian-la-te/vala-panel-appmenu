@@ -31,7 +31,8 @@ names = [
     'dummy-labels-only',
     'firefox-stubs',
     'separator-run',
-    'exporter-request-events'
+    'exporter-request-events',
+    'icons'
 ]
 
 foreach name : names

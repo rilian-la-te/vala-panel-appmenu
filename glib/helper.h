@@ -25,6 +25,7 @@ struct _AppmenuHelper
 	GObject parent_instance;
 	GMenuModel *menu;
 	GHashTable *actions;
+	gboolean icons;
 };
 
 G_DECLARE_ANY_TYPE(AppmenuHelper, appmenu_helper, APPMENU, HELPER, GObject)

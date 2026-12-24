@@ -453,7 +453,7 @@ G_GNUC_INTERNAL DBusMenuUpdaterFlags dbus_menu_item_update_props(DBusMenuItem *i
 			                                       G_MENU_ATTRIBUTE_VERB_ICON,
 			                                       value);
 			properties_is_updated |=
-                attr_update_checked(item, HAS_ICON_NAME, boolvar);
+                attr_update_checked(item, HAS_ICON_NAME, g_variant_ref_sink(boolvar));
 		}
 		else if (g_strcmp0(prop, DBUS_MENU_PROP_LABEL) == 0)
 		{

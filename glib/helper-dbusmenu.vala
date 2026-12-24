@@ -29,6 +29,7 @@ namespace Appmenu
         {
             dbus_helper = new DBusAppMenu.with_connection(ctx, title, name, info);
             importer = new DBusMenu.Importer(name,(string)path);
+            this.bind_property("icons", importer, "icons", GLib.BindingFlags.SYNC_CREATE);
             connect_handler = Signal.connect(importer,"notify::model",(GLib.Callback)on_model_changed_cb,this);
         }
         private static void on_model_changed_cb(DBusMenu.Importer importer, GLib.ParamSpec pspec, DBusMenuHelper self)

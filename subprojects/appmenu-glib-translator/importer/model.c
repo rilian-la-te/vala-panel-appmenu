@@ -39,6 +39,7 @@ struct _DBusMenuModel
 	GVariant *current_layout;
 	bool layout_update_required;
 	uint parse_pending;
+	bool icons;
 };
 
 static const char *property_names[] = { DBUS_MENU_PROP_ACCESSIBLE_DESC,
@@ -60,6 +61,7 @@ enum
 	PROP_XML          = 1,
 	PROP_ACTION_GROUP = 2,
 	PROP_PARENT_ID    = 3,
+	PROP_ICONS        = 4,
 	NUM_PROPS
 };
 
@@ -194,6 +196,42 @@ static bool preload_idle(DBusMenuItem *item)
 {
 	dbus_menu_item_preload(item);
 	return G_SOURCE_REMOVE;
+}
+
+static void dbus_menu_model_remove_icons(DBusMenuModel *menu)
+{
+	g_autoptr(UpdaterQueue) signal_queue = g_queue_new();
+	GVariantBuilder builder;
+
+	/* Removal goes through the same path the PropertiesRemoved signal uses, so
+	 * that the icon attributes are dropped together with the bookkeeping flag
+	 * that decides between icon-name and icon-data. */
+	g_variant_builder_init(&builder, G_VARIANT_TYPE("as"));
+	g_variant_builder_add(&builder, "s", DBUS_MENU_PROP_ICON_NAME);
+	g_variant_builder_add(&builder, "s", DBUS_MENU_PROP_ICON_DATA);
+	g_autoptr(GVariant) props = g_variant_builder_end(&builder);
+
+	for (GSequenceIter *iter = g_sequence_get_begin_iter(menu->items);
+	     !g_sequence_iter_is_end(iter);
+	     iter = g_sequence_iter_next(iter))
+	{
+		DBusMenuItem *item = (DBusMenuItem *)g_sequence_get(iter);
+
+		/* A section item carries no icon attributes, and its section model reads
+		 * its items straight from this sequence, so it needs no refresh. */
+		if (item->place == -1)
+			continue;
+
+		if ((dbus_menu_item_remove_props(item, props) & DBUS_MENU_UPDATER_MUTABLE) != 0) {
+			add_signal_to_queue(menu,
+			                    signal_queue,
+			                    item->section_num,
+			                    item->place,
+			                    1,
+			                    1);
+		}
+	}
+	queue_emit_all(signal_queue);
 }
 
 static void menu_item_schedule_preload(DBusMenuItem* item) {
@@ -774,8 +812,10 @@ G_GNUC_INTERNAL DBusMenuModel *dbus_menu_model_new(uint parent_id, DBusMenuModel
 	                                                   "action-group",
 	                                                   action_group,
 	                                                   NULL);
-	if (parent != NULL)
+	if (parent) {
 		g_object_bind_property(parent, "xml", ret, "xml", G_BINDING_SYNC_CREATE);
+		g_object_bind_property(parent, "icons", ret, "icons", G_BINDING_SYNC_CREATE);
+	}
 	return ret;
 }
 
@@ -808,6 +848,18 @@ static void dbus_menu_model_set_property(GObject *object, guint property_id, con
 		menu->layout_update_required = true;
 		menu->parent_id              = g_value_get_uint(value);
 		break;
+	case PROP_ICONS:
+		bool old_icons = menu->icons;
+		menu->icons = g_value_get_boolean(value);
+		if(old_icons != menu->icons) {
+			if(menu->icons && menu->xml) {
+				menu->layout_update_required = true;
+				dbus_menu_model_update_layout(menu, 0);
+			} else {
+				dbus_menu_model_remove_icons(menu);
+			}
+		}
+		break;
 	default:
 		G_OBJECT_WARN_INVALID_PROPERTY_ID(object, property_id, pspec);
 		break;
@@ -831,6 +883,9 @@ static void dbus_menu_model_get_property(GObject *object, guint property_id, GVa
 		break;
 	case PROP_ACTION_GROUP:
 		g_value_set_object(value, menu->received_action_group);
+		break;
+	case PROP_ICONS:
+		g_value_set_boolean(value, menu->icons);
 		break;
 	default:
 		G_OBJECT_WARN_INVALID_PROPERTY_ID(object, property_id, pspec);
@@ -890,6 +945,7 @@ static void dbus_menu_model_init(DBusMenuModel *menu)
 	menu->current_revision       = 0;
 	menu->pending_revision       = 0;
 	menu->current_layout		 = NULL;
+	menu->icons                  = false;
 }
 
 static void dbus_menu_model_constructed(GObject *object)
@@ -948,6 +1004,13 @@ static void install_properties(GObjectClass *object_class)
 	                      0,
 	                      (GParamFlags)(G_PARAM_CONSTRUCT | G_PARAM_WRITABLE |
 	                                    G_PARAM_READABLE | G_PARAM_STATIC_STRINGS));
+	properties[PROP_ICONS] =
+	    g_param_spec_boolean("icons",
+	                         "icons",
+	                         "Whether menu items should carry their icons",
+	                         false,
+	                         (GParamFlags)(G_PARAM_CONSTRUCT | G_PARAM_WRITABLE |
+	                                       G_PARAM_READABLE | G_PARAM_STATIC_STRINGS));
 
 	g_object_class_install_properties(object_class, NUM_PROPS, properties);
 }

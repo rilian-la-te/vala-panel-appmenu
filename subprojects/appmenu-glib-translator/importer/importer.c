@@ -30,6 +30,7 @@ struct _DBusMenuImporter
 	DBusMenuXml *proxy;
 	DBusMenuModel *top_model;
 	GSimpleActionGroup *all_actions;
+	gboolean icons;
 };
 
 enum
@@ -39,6 +40,7 @@ enum
 	PROP_OBJECT_PATH,
 	PROP_MODEL,
 	PROP_ACTION_GROUP,
+	PROP_ICONS,
 	LAST_PROP
 };
 
@@ -107,6 +109,7 @@ static void dbus_menu_importer_constructed(GObject *object)
 {
 	G_OBJECT_CLASS(dbus_menu_importer_parent_class)->constructed(object);
 	DBusMenuImporter *menu = DBUS_MENU_IMPORTER(object);
+	g_object_bind_property(object, "icons", menu->top_model, "icons", G_BINDING_SYNC_CREATE);
 
 	menu->name_id = g_bus_watch_name(G_BUS_TYPE_SESSION,
 	                                 menu->bus_name,
@@ -162,6 +165,10 @@ static void dbus_menu_importer_set_property(GObject *object, guint property_id, 
 		menu->object_path = g_value_dup_string(value);
 		break;
 
+	case PROP_ICONS:
+		menu->icons = g_value_get_boolean(value);
+		break;
+
 	default:
 		G_OBJECT_WARN_INVALID_PROPERTY_ID(object, property_id, pspec);
 		break;
@@ -179,6 +186,9 @@ static void dbus_menu_importer_get_property(GObject *object, guint property_id, 
 		break;
 	case PROP_ACTION_GROUP:
 		g_value_set_object(value, menu->all_actions);
+		break;
+	case PROP_ICONS:
+		g_value_set_boolean(value, menu->icons);
 		break;
 
 	default:
@@ -213,6 +223,12 @@ static void install_properties(GObjectClass *object_class)
 	                        "action-group",
 	                        G_TYPE_ACTION_GROUP,
 	                        G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
+	properties[PROP_ICONS] =
+	    g_param_spec_boolean("icons",
+	                         "icons",
+                         "Whether menu items should carry their icons",
+                         FALSE,
+                         G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS);
 
 	g_object_class_install_properties(object_class, LAST_PROP, properties);
 }

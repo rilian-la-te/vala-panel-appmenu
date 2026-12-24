@@ -17,6 +17,7 @@ struct _AppmenuBackend {
 	GObject parent_instance;
 	AppmenuModelType type;
 	AppmenuHelper* helper;
+	gboolean icons;
 };
 
 struct _AppmenuBackendClass {
