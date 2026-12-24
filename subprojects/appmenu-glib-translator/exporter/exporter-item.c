@@ -169,7 +169,19 @@ G_GNUC_INTERNAL GVariant *dbus_menu_exporter_item_get_variant_for_prop(DBusMenuE
 	}
 	if (g_str_equal(prop, DBUS_MENU_PROP_ICON_DATA))
 	{
-		// TODO: icon-data with GdkPixbuf as optional
+		GIcon *icon = dbus_menu_exporter_tracker_item_get_icon(item);
+		if (!icon)
+			icon = dbus_menu_exporter_tracker_item_get_verb_icon(item);
+		if (icon)
+		{
+			if (G_IS_BYTES_ICON(icon))
+			{
+				GBytes *bytes = g_bytes_icon_get_bytes(G_BYTES_ICON(icon));
+				if (bytes)
+					return g_variant_new_from_bytes(G_VARIANT_TYPE_BYTESTRING,
+					                                bytes, true);
+			}
+		}
 	}
 	if (g_str_equal(prop, DBUS_MENU_PROP_ENABLED))
 	{

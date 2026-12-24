@@ -30,9 +30,6 @@
 #define submenu_str(en) ((en) ? G_MENU_LINK_SUBMENU : DBUS_MENU_DISABLED_SUBMENU)
 
 G_GNUC_INTERNAL void dbus_menu_item_free(gpointer data);
-#if 0
-#include "item-pixbuf.c"
-#endif
 
 static void act_props_try_update(DBusMenuItem *item);
 static void dbus_menu_item_generate_action(DBusMenuItem *item, DBusMenuModel *parent);
@@ -425,13 +422,13 @@ G_GNUC_INTERNAL DBusMenuUpdaterFlags dbus_menu_item_update_props(DBusMenuItem *i
 			bool enabled = g_variant_get_boolean(value);
 			properties_is_updated |= dbus_menu_item_update_enabled(item, enabled);
 		}
-#if 0
 		else if (g_strcmp0(prop, DBUS_MENU_PROP_ICON_DATA) == 0)
 		{
 			// icon-name has more priority
-            if (!g_hash_table_lookup(item->attrs, G_MENU_ATTRIBUTE_ICON))
+            if (!g_hash_table_lookup(item->attrs, HAS_ICON_NAME))
 			{
-				g_autoptr(GIcon) icon = g_icon_new_pixbuf_from_variant(value);
+				g_autoptr(GBytes) bytes = g_variant_get_data_as_bytes(value);
+				g_autoptr(GIcon) icon = g_bytes_icon_new(bytes);
 				GVariant *value       = g_icon_serialize(icon);
 				properties_is_updated |=
                     attr_update_checked(item,
@@ -458,7 +455,6 @@ G_GNUC_INTERNAL DBusMenuUpdaterFlags dbus_menu_item_update_props(DBusMenuItem *i
 			properties_is_updated |=
                 attr_update_checked(item, HAS_ICON_NAME, boolvar);
 		}
-#endif
 		else if (g_strcmp0(prop, DBUS_MENU_PROP_LABEL) == 0)
 		{
 			properties_is_updated |=

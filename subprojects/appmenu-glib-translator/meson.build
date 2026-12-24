@@ -12,7 +12,6 @@ pkgconfig = import('pkgconfig')
 
 glib_ver = '>=2.56.0'
 giounix = dependency('gio-unix-2.0', version: glib_ver)
-gdkpixbuf = dependency('gdk-pixbuf-2.0', required: false)
 
 common_sources = files(
     'definitions.h',
@@ -50,7 +49,7 @@ endforeach
 
 translator_lib = library(translator_name,
     common_sources, translator_enums_gen, translator_dbus, imp_sources, exp_sources, parser_sources,
-    dependencies: [giounix, gdkpixbuf],
+    dependencies: [giounix],
     include_directories: translator_inc,
     version: meson.project_version(),
     install: true,
@@ -64,7 +63,6 @@ pkgconfig.generate(translator_lib,
              name: translator_name,
              description: 'A translator from DBusMenu to GMenuModel',
              requires: [giounix],
-             requires_private: [gdkpixbuf],
              extra_cflags: ['-I${includedir}/'+translator_name]
             )
 
@@ -87,7 +85,7 @@ translator_vapi = gnome.generate_vapi(translator_name,
 
 translator_dep = declare_dependency(
         include_directories: translator_inc,
-        dependencies: [translator_vapi, giounix, gdkpixbuf],
+        dependencies: [translator_vapi, giounix],
         link_with: translator_lib
 )
 
