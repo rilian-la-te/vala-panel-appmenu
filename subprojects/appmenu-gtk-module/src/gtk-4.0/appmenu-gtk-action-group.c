@@ -91,6 +91,17 @@ struct _UnityGtkAction
 	bool enabled;
 };
 
+/* g_action_print_detailed_name() only takes the names g_action_name_is_valid() does, but GTK takes
+ * others too (e.g. with underscores). Both forms are read by g_action_parse_detailed_name() */
+static char *unity_gtk_action_print_detailed_name(const char *name, GVariant *target)
+{
+	if (g_action_name_is_valid(name))
+		return g_action_print_detailed_name(name, target);
+
+	g_autofree char *value = g_variant_print(target, TRUE);
+	return g_strdup_printf("%s(%s)", name, value);
+}
+
 static char *unity_gtk_action_encode_for_label(const char *str)
 {
 	return g_base64_encode((const unsigned char *)str, strlen(str) + 1);
@@ -209,7 +220,7 @@ static GtkWidget *unity_gtk_action_get_widget_by_state(struct _UnityGtkAction *s
 	g_autofree char *label = NULL;
 	bool no_state = self->state_type && g_variant_type_equal(self->state_type, G_VARIANT_TYPE_BOOLEAN);
 	if (state && !no_state)
-		label = g_action_print_detailed_name(self->unmangled, state);
+		label = unity_gtk_action_print_detailed_name(self->unmangled, state);
 	else
 		label = g_strdup(self->unmangled);
 	g_autofree char *encoded = unity_gtk_action_encode_for_label(label);
@@ -311,7 +322,7 @@ static void unity_gtk_action_connect_widgets(struct _UnityGtkAction *self)
 
 static void unity_gtk_action_add_state(struct _UnityGtkAction *self, GVariant *state)
 {
-	g_autofree char *label    = g_action_print_detailed_name(self->unmangled, state);
+	g_autofree char *label    = unity_gtk_action_print_detailed_name(self->unmangled, state);
 	g_autofree char *encoded  = unity_gtk_action_encode_for_label(label);
 	g_autoptr(GMenuItem) item = g_menu_item_new(encoded, self->unmangled);
 	g_menu_item_set_attribute_value(item, G_MENU_ATTRIBUTE_TARGET, state);
@@ -334,7 +345,7 @@ static void unity_gtk_action_change_action_state(struct _UnityGtkAction *self, G
 	}
 	else if (g_variant_type_equal(self->state_type, G_VARIANT_TYPE_STRING))
 	{
-		g_autofree char *state_label = g_action_print_detailed_name(self->unmangled, state);
+		g_autofree char *state_label = unity_gtk_action_print_detailed_name(self->unmangled, state);
 		g_autofree char *encoded     = unity_gtk_action_encode_for_label(state_label);
 		for (int i = 0; i < g_list_model_get_n_items(self->widgets); i++)
 		{
@@ -373,7 +384,7 @@ static struct _UnityGtkAction *unity_gtk_action_new(UnityGtkActionGroup *group,
 	if (state)
 	{
 		self->state            = g_variant_ref_sink(state);
-		g_autofree char *label = g_action_print_detailed_name(self->unmangled, state);
+		g_autofree char *label = unity_gtk_action_print_detailed_name(self->unmangled, state);
 		char *encoded          = unity_gtk_action_encode_for_label(label);
 		g_menu_item_set_action_and_target_value(item, self->unmangled, state);
 		g_menu_item_set_attribute_value(item, G_MENU_ATTRIBUTE_LABEL,
