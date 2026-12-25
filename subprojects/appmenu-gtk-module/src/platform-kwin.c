@@ -73,6 +73,12 @@ static struct org_kde_kwin_appmenu_manager *get_kwin_manager(void)
 
 static void on_window_map(GtkWidget *w, GObject *exporter)
 {
+	/* Without a menu (e.g. dialogs) nothing is announced: the bar can keep the parent's */
+	g_autoptr(GMenuModel) model = NULL;
+	g_object_get(exporter, "model", &model, NULL);
+	if (model == NULL || g_menu_model_get_n_items(model) == 0)
+		return;
+
 	struct org_kde_kwin_appmenu_manager *manager = get_kwin_manager();
 #if GTK_MAJOR_VERSION == 4
 	struct wl_surface *wl_surface = gdk_wayland_surface_get_wl_surface(gtk_native_get_surface(gtk_widget_get_native(w)));
@@ -95,6 +101,21 @@ static void on_window_map(GtkWidget *w, GObject *exporter)
 	}
 }
 
+/* The window got its first menu after it was mapped */
+static void on_menu_items_changed(GMenuModel *model, gint position, gint removed, gint added,
+                                  GtkWidget *window)
+{
+	(void)position;
+	(void)removed;
+	(void)added;
+
+	WindowData *window_data = g_object_get_qdata(G_OBJECT(window), window_data_quark());
+
+	if (window_data != NULL && window_data->exporter != NULL && gtk_widget_get_mapped(window) &&
+	    g_object_get_qdata(window_data->exporter, kwin_backend_quark()) == NULL)
+		on_window_map(window, window_data->exporter);
+}
+
 static WindowData *establish_window_data_kwin(GtkWindow *window)
 {
 	static guint window_id;
@@ -107,7 +128,6 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 	char *object_path;
 
 	struct wl_surface *wl_surface;
-	struct org_kde_kwin_appmenu *appmenu;
 	struct org_kde_kwin_appmenu_manager *manager = get_kwin_manager();
 
 	window_data             = window_data_new();
@@ -183,14 +203,13 @@ static WindowData *establish_window_data_kwin(GtkWindow *window)
 
 	if (manager != NULL && wl_surface != NULL)
 	{
-		appmenu = org_kde_kwin_appmenu_manager_create(manager, wl_surface);
-		org_kde_kwin_appmenu_set_address(appmenu, unique_bus_name, object_path);
-
-		/* Proxy lives exactly as long as the exporter it describes. */
-		g_object_set_qdata_full(window_data->exporter,
-		                        kwin_backend_quark(),
-		                        appmenu,
-		                        (GDestroyNotify)org_kde_kwin_appmenu_release);
+		/* Its proxy lives exactly as long as the exporter it describes. */
+		on_window_map(GTK_WIDGET(window), window_data->exporter);
+		g_signal_connect_object(window_data->menu_model,
+		                        "items-changed",
+		                        G_CALLBACK(on_menu_items_changed),
+		                        window,
+		                        G_CONNECT_DEFAULT);
 		g_signal_connect_object(window,
 		                        "map",
 		                        G_CALLBACK(on_window_map),
