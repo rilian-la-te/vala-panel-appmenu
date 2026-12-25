@@ -37,7 +37,7 @@ gtk4_requested = '4' in gtk_versions
 
 gtk2_ver = '>=2.24.0'
 gtk3_ver = '>=3.22.0'
-gtk4_ver = '>=4.22.0'
+gtk4_ver = '>=4.18.0'
 
 gtk2 = dependency('gtk+-2.0', version: gtk2_ver, required: gtk2_requested)
 gtk3 = dependency('gtk+-3.0', version: gtk3_ver, required: gtk3_requested)
