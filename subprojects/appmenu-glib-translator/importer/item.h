@@ -19,6 +19,7 @@
 #ifndef ITEM_H
 #define ITEM_H
 
+#include <stdint.h>
 #include <gio/gio.h>
 #include <stdbool.h>
 
