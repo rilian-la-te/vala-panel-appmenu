@@ -107,11 +107,12 @@ static void global_menu_provider_get_property(GObject *data, guint property_id, 
 static void global_menu_provider_init(GlobalMenuProvider *self)
 {
 	self->backend = APPMENU_BACKEND(appmenu_get_applicable_backend());
-	if (self->backend)
+	if (self->backend) {
 		g_signal_connect(self->backend, "active-model-changed",
 	                 G_CALLBACK(on_backend_active_model_changed), self);
 		g_signal_connect(self->backend, "notify::icons",
 	                 G_CALLBACK(on_backend_icons_changed), self);
+	}
 }
 
 static void global_menu_provider_dispose(GObject *data)
@@ -131,7 +132,7 @@ static void global_menu_provider_class_init(GlobalMenuProviderClass *klass)
 	    g_signal_new("content-updated", global_menu_provider_get_type(), G_SIGNAL_RUN_LAST, 0,
 	                 NULL, NULL, g_cclosure_marshal_VOID__VOID, G_TYPE_NONE, 0);
 	global_menu_provider_properties[GLOBAL_MENU_PROVIDER_PROP_ICONS] = g_param_spec_boolean(
-	    "icons", "icons", "Whether menu items should carry their icons", TRUE,
+	    "icons", "icons", "Whether menu items should carry their icons", FALSE,
 	    (GParamFlags)(G_PARAM_CONSTRUCT | G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 
 	g_object_class_install_properties(G_OBJECT_CLASS(klass), GLOBAL_MENU_PROVIDER_NUM_PROPS,

@@ -105,7 +105,7 @@ static void appmenu_helper_class_init(AppmenuHelperClass *klass)
 	                 NULL, g_cclosure_marshal_VOID__VOID, G_TYPE_NONE, 0);
 
 	appmenu_helper_properties[APPMENU_HELPER_PROP_ICONS] = g_param_spec_boolean(
-	    "icons", "icons", "Whether menu items should carry their icons", TRUE,
+	    "icons", "icons", "Whether menu items should carry their icons", FALSE,
 	    (GParamFlags)(G_PARAM_CONSTRUCT | G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
 	g_object_class_install_properties(G_OBJECT_CLASS(klass), APPMENU_HELPER_NUM_PROPS,
 	                                  appmenu_helper_properties);
