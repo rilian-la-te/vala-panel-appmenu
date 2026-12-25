@@ -1,5 +1,5 @@
 if wl_dep.found()
-    wl_mod = import('wayland')
+    wl_mod = import('unstable-wayland')
 
     decor = wl_mod.find_protocol(
     'xdg-decoration',
