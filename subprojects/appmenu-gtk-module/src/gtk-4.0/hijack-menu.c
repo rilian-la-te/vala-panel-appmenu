@@ -100,6 +100,44 @@ static void gtk_window_connect_menu_shell(GtkWindow *window, GtkPopoverMenuBar *
 	}
 }
 
+static G_DEFINE_QUARK(menu_bar_layout_manager, menu_bar_layout_manager);
+
+/* GTK asks the layout manager of a widget for its size, if it has one, instead of the measure and
+ * size_allocate vfuncs: a hidden menu bar can't have it, or it would leave an empty row */
+static void menu_bar_sync_layout_manager(GtkWidget *widget)
+{
+	GtkLayoutManager *current = gtk_widget_get_layout_manager(widget);
+
+	if (gtk_widget_shell_shows_menubar(widget))
+	{
+		if (current == NULL)
+			return;
+
+		g_object_set_qdata_full(G_OBJECT(widget),
+		                        menu_bar_layout_manager_quark(),
+		                        g_object_ref(current),
+		                        g_object_unref);
+		gtk_widget_set_layout_manager(widget, NULL);
+	}
+	else if (current == NULL)
+	{
+		GtkLayoutManager *saved =
+		    g_object_steal_qdata(G_OBJECT(widget), menu_bar_layout_manager_quark());
+
+		/* Takes the reference */
+		if (saved != NULL)
+			gtk_widget_set_layout_manager(widget, saved);
+	}
+}
+
+static void on_shell_shows_menubar_changed(G_GNUC_UNUSED GObject *settings,
+                                           G_GNUC_UNUSED GParamSpec *pspec, gpointer widget)
+{
+	menu_bar_sync_layout_manager(widget);
+}
+
+static void (*pre_hijacked_menu_bar_root)(GtkWidget *widget);
+
 static void (*pre_hijacked_menu_bar_map)(GtkWidget *widget);
 
 static void (*pre_hijacked_menu_bar_unmap)(GtkWidget *widget);
@@ -116,6 +154,17 @@ static void (*pre_hijacked_menu_bar_measure)(GtkWidget *widget, GtkOrientation o
                                              int for_size, int *minimum, int *natural,
                                              int *minimum_baseline, int *natural_baseline);
 
+static void hijacked_menu_bar_root(GtkWidget *widget)
+{
+	g_return_if_fail(GTK_IS_POPOVER_MENU_BAR(widget));
+
+	if (pre_hijacked_menu_bar_root != NULL)
+		(*pre_hijacked_menu_bar_root)(widget);
+
+	/* Before the window is measured for the first time */
+	menu_bar_sync_layout_manager(widget);
+}
+
 static void hijacked_menu_bar_map(GtkWidget *widget)
 {
 	GtkRoot *window;
@@ -127,7 +176,15 @@ static void hijacked_menu_bar_map(GtkWidget *widget)
 	if (GTK_IS_WINDOW(window))
 		gtk_window_connect_menu_shell((GtkWindow *)window, GTK_POPOVER_MENU_BAR(widget));
 
+	/* The setting may have changed while it was unmapped */
+	menu_bar_sync_layout_manager(widget);
 	gtk_widget_connect_settings(widget);
+
+	/* Disconnected by gtk_widget_disconnect_settings() */
+	g_signal_connect(gtk_widget_get_settings(widget),
+	                 "notify::gtk-shell-shows-menubar",
+	                 G_CALLBACK(on_shell_shows_menubar_changed),
+	                 widget);
 
 	if (pre_hijacked_menu_bar_map != NULL)
 		(*pre_hijacked_menu_bar_map)(widget);
@@ -211,6 +268,9 @@ G_GNUC_INTERNAL void hijack_menu_bar_class_vtable(GType type)
 	if (widget_class == NULL)
 		return;
 
+	if (widget_class->root == pre_hijacked_menu_bar_root)
+		widget_class->root = hijacked_menu_bar_root;
+
 	if (widget_class->map == pre_hijacked_menu_bar_map)
 		widget_class->map = hijacked_menu_bar_map;
 
@@ -251,6 +311,7 @@ G_GNUC_INTERNAL void store_pre_hijacked_menu_bar()
 	widget_class = g_type_class_ref(GTK_TYPE_POPOVER_MENU_BAR);
 	if (widget_class != NULL)
 	{
+		pre_hijacked_menu_bar_root      = widget_class->root;
 		pre_hijacked_menu_bar_map       = widget_class->map;
 		pre_hijacked_menu_bar_unmap     = widget_class->unmap;
 		pre_hijacked_menu_bar_size_allocate = widget_class->size_allocate;
