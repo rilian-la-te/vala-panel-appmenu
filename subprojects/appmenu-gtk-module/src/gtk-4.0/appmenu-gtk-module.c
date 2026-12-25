@@ -35,7 +35,7 @@ const gchar *g_module_check_init(GModule *module)
 	return NULL;
 }
 
-void gtk_module_init(void)
+static void install_hooks(void)
 {
 	if (gtk_module_should_run())
 	{
@@ -45,4 +45,22 @@ void gtk_module_init(void)
 		hijack_window_class_vtable(GTK_TYPE_WINDOW);
 		hijack_menu_bar_class_vtable(GTK_TYPE_POPOVER_MENU_BAR);
 	}
+}
+
+static void on_default_display(GdkDisplayManager *manager, G_GNUC_UNUSED GParamSpec *pspec, G_GNUC_UNUSED gpointer data)
+{
+	if (!gdk_display_manager_get_default_display(manager))
+		return;
+
+	g_signal_handlers_disconnect_by_func(manager, G_CALLBACK(on_default_display), NULL);
+	install_hooks();
+}
+
+/* GTK loads its immodules before it opens the display, and the backends need one */
+void gtk_module_init(void)
+{
+	if (gdk_display_get_default())
+		install_hooks();
+	else
+		g_signal_connect(gdk_display_manager_get(), "notify::default-display", G_CALLBACK(on_default_display), NULL);
 }
