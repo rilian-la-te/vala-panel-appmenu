@@ -95,15 +95,15 @@ static GVariant *find_subtree(GVariant *children, gint32 wanted)
 	GVariant *child;
 	while ((child = g_variant_iter_next_value(&iter)))
 	{
-		g_autoptr(GVariant) item = g_variant_get_variant(child);
+		g_autoptr(GVariant) chld = child;
+		g_autoptr(GVariant) item = g_variant_get_variant(chld);
 		gint32 id                = -1;
 		g_variant_get(item, "(i@a{sv}@av)", &id, NULL, NULL);
 		if (id == wanted)
-			return g_variant_ref(item);
+			return g_steal_pointer(&item);
 
 		g_autoptr(GVariant) sub = g_variant_get_child_value(item, 2);
 		GVariant *found         = find_subtree(sub, wanted);
-		g_variant_unref(child);
 		if (found != NULL)
 			return found;
 	}
@@ -149,7 +149,11 @@ static gboolean layout_menu_handle_get_layout(DBusMenuXml *object,
 			item = g_variant_new_parsed("(%i, {}, @av [])", parent_id);
 	}
 
-	dbus_menu_xml_complete_get_layout(object, invocation, self->revision, item);
+	/* It is a deep copy of variant */
+	g_autoptr(GBytes) body_bytes = g_variant_get_data_as_bytes(item);
+	g_autoptr(GVariant) detached = g_variant_ref_sink(g_variant_new_from_bytes(
+	    G_VARIANT_TYPE("(ia{sv}av)"), body_bytes, TRUE));
+	dbus_menu_xml_complete_get_layout(object, invocation, self->revision, detached);
 	return TRUE;
 }
 

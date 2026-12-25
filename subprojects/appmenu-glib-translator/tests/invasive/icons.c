@@ -91,8 +91,8 @@ static void scenario_icons(GString *errors)
 		g_string_append_printf(errors, "importer: icons did not become TRUE again\n");
 
 	section = invasive_section_model(s.target, 0);
-	expect_icon(errors, "icons off: section", section, 0, TRUE);
-	expect_icon(errors, "icons off: section", section, 1, TRUE);
+	expect_icon(errors, "icons on: section", section, 0, TRUE);
+	expect_icon(errors, "icons on: section", section, 1, TRUE);
 	g_object_unref(section);
 
 	invasive_scenario_stop(&s);
