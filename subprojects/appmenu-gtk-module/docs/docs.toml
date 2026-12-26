@@ -1,5 +1,5 @@
 [library]
-version = "26.11"
+version = "26.12"
 description = "appmenu-gtk-module parser - small library to parse a GtkMenuShell into a Gio.MenuModel"
 authors = "Canonical Ltd.; Konstantin Pugin <ria.freelander@gmail.com>"
 license = "LGPL-3.0-or-later"

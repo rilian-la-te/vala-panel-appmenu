@@ -1,6 +1,6 @@
 project('registrar', 'c',
 	meson_version: '>=0.61.0',
-    version: '26.11',
+    version: '26.12',
 	license: ['LGPL-3.0-or-later'],
     default_options: [
         'c_std=gnu11',
