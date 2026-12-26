@@ -610,7 +610,7 @@ static void unity_gtk_action_group_constructed(GObject *object)
 	if (host)
 	{
 		self->model   = g_menu_new();
-		self->popover = gtk_popover_menu_new_from_model(G_MENU_MODEL(self->model));
+		self->popover = g_object_ref_sink(gtk_popover_menu_new_from_model(G_MENU_MODEL(self->model)));
 		gtk_widget_set_visible(self->popover, false);
 		g_object_ref_sink(self->popover);
 		GParamSpec *pspec =
@@ -675,13 +675,13 @@ static void unity_gtk_action_group_dispose(GObject *object)
 	g_autoptr(GtkWidget) host  = g_weak_ref_get(&group->host);
 
 	if (host)
-	{
 		g_signal_handlers_disconnect_by_data(host, group);
+	if (gtk_widget_get_parent(group->popover))
 		gtk_widget_unparent(group->popover);
-	}
 	g_clear_object(&group->popover);
 	g_clear_pointer(&group->entries, g_hash_table_unref);
 	g_clear_object(&group->model);
+	g_clear_object(&group->popover);
 	g_weak_ref_clear(&group->host);
 
 	G_OBJECT_CLASS(unity_gtk_action_group_parent_class)->dispose(object);
