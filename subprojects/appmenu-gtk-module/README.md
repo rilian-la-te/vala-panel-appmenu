@@ -16,11 +16,11 @@ Ubuntu users now does not need to install this.
 *GTK2 Support*
  * GTK+ (>= 2.24.0)
 
-*Demos*
- * valac (>= 0.24.0)
+*GTK4 Support*
+ * GTK+ (>= 4.18.0)
 
 *Wayland support*
- * appmenu-glib-translator (>= 26.11)
+ * appmenu-glib-translator (>= 26.12)
  * libwayland-client
  * wayland-scanner
 
