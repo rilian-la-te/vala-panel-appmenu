@@ -20,6 +20,7 @@ shell-override=true
 # GMenuModel). Allowed values: x11;gtk-shell-wayland;kwin-wayland
 backends-allowed=x11;gtk-shell-wayland;kwin-wayland
 
+# To disable for GTK4 - set module-name to empty string in respective desktop
 [Loader]
 module-name=@PROJECT_NAME@
 backend-subpath=@APPMENU_LIBDIR@/loader-gtk+/modules
