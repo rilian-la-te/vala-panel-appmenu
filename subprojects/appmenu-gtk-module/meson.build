@@ -58,7 +58,6 @@ wl_dep = dependency('wayland-client', required: wayland_requested)
 
 readmes = [
     'README.md',
-    'TODO',
     'AUTHORS'
 ]
 install_data(readmes, install_dir : join_paths(get_option('datadir'), 'doc', meson.project_name()))
