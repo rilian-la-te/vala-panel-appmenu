@@ -8,3 +8,4 @@ InProcess=true
 Name=Global Application Menu
 Description=All menus will hosts here
 Icon=applications-system
+Platforms=X11;Wayland;
