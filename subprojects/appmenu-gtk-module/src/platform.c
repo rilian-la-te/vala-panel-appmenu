@@ -64,7 +64,7 @@ static WindowData* applicable_backends_establish_window_data(GtkWindow *window) 
 		const ModuleBackend* b = backends[i];
 		if (!b)
 			continue;
-		if(b->is_applicable(window)) {
+		if(b->is_applicable(window) && is_backend_allowed(b)) {
 			return b->establish_window_data(window);
 		}
 	}
