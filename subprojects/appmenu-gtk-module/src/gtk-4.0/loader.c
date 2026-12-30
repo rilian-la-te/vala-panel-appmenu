@@ -234,16 +234,3 @@ G_MODULE_EXPORT void g_io_module_load(G_GNUC_UNUSED GIOModule *module)
 G_MODULE_EXPORT void g_io_module_unload(G_GNUC_UNUSED GIOModule *module)
 {
 }
-
-G_MODULE_EXPORT char **g_io_module_query(void)
-{
-	static const char *const eps[] = {
-		/*		G_VFS_EXTENSION_POINT_NAME,
-		G_SETTINGS_BACKEND_EXTENSION_POINT_NAME, */
-		GTK_IM_MODULE_EXTENSION_POINT_NAME,
-		GTK_MEDIA_FILE_EXTENSION_POINT_NAME,
-		GTK_PRINT_BACKEND_EXTENSION_POINT_NAME,
-		NULL
-	};
-	return g_strdupv((char **)eps);
-}
