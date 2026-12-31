@@ -55,8 +55,26 @@ static WindowData *establish_window_data_gtk_shell(GtkWindow *window)
 		                                 window_data->window_id);
 		application_object_path =
 		    g_strdup_printf("%s", g_application_get_dbus_object_path(gApp));
-		menubar_object_path =
-		    g_strdup_printf("%s/window/%d", object_path, window_data->window_id);
+		if (GTK_IS_APPLICATION_WINDOW(window))
+		{
+			/* GTK has told the compositor about these, and we are about to replace
+			 * that. So keep the menubar of the application, and the path where the
+			 * "win" actions really are. */
+			GMenuModel *menubar = gtk_application_get_menubar(application);
+			if (menubar != NULL)
+			{
+				window_data->old_model = G_MENU_MODEL(g_object_ref(menubar));
+				g_menu_append_section(window_data->menu_model, NULL, menubar);
+			}
+			menubar_object_path =
+			    g_strdup_printf("%s/window/%u",
+			                    g_application_get_dbus_object_path(gApp),
+			                    gtk_application_window_get_id(
+			                        GTK_APPLICATION_WINDOW(window)));
+		}
+		else
+			menubar_object_path =
+			    g_strdup_printf("%s/window/%d", object_path, window_data->window_id);
 	}
 	else
 	{
